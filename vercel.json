@@ -1,0 +1,46 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": true,
+  "functions": {
+    "api/**/*.py": {
+      "maxDuration": 120,
+      "excludeFiles": "{public/**,test_*.py,__pycache__/**,data/daily_journal.json}"
+    }
+  },
+  "headers": [
+    {
+      "source": "/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        },
+        {
+          "key": "Service-Worker-Allowed",
+          "value": "/"
+        }
+      ]
+    },
+    {
+      "source": "/manifest.webmanifest",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/manifest+json"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
+      ]
+    }
+  ],
+  "schedules": {
+    "sectors-premarket": {
+      "schedule": "0 8 * * 1-5",
+      "timezone": "America/New_York",
+      "path": "/api/desk",
+      "requestMethod": "GET"
+    }
+  }
+}

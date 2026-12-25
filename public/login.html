@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Log in — Glassview</title>
+  <link rel="stylesheet" href="/site.css" />
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"></div>
+  <nav class="nav">
+    <div class="wrap">
+      <a class="logo" href="/"><span class="logo-mark">GV</span> Glassview</a>
+      <div class="nav-links"><a href="/#pricing">Pricing</a><a class="btn" href="/signup">Create account</a></div>
+    </div>
+  </nav>
+
+  <main class="auth">
+    <form class="glass auth-card" id="loginForm" novalidate>
+      <h1 id="title">Welcome back</h1>
+      <p class="muted" id="subtitle">Log in to open your Glassview dashboard.</p>
+      <div class="field">
+        <label for="email">Email or admin username</label>
+        <input class="input" id="email" name="email" type="text" autocomplete="username" required />
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input class="input" id="password" name="password" type="password" autocomplete="current-password" required />
+      </div>
+      <button class="btn btn-primary btn-block" type="submit">Log in</button>
+      <p class="msg"></p>
+      <p class="alt">New to Glassview? <a href="/signup">Choose a plan</a></p>
+    </form>
+  </main>
+
+  <script src="/auth.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    if (params.get("admin")) {
+      document.getElementById("title").textContent = "Admin login";
+      document.getElementById("subtitle").textContent = "Sign in with the admin username and password.";
+    }
+    GV.bindForm(document.getElementById("loginForm"), async (fd) => {
+      const data = await GV.post("/api/auth", { action: "login", email: fd.get("email"), password: fd.get("password") });
+      const next = params.get("next");
+      const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : null;
+      location.href = data.next === "/pending" ? "/pending" : safeNext || data.next;
+    });
+  </script>
+</body>
+</html>

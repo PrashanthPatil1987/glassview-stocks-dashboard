@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create your account — Glassview</title>
+  <link rel="stylesheet" href="/site.css" />
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"></div>
+  <nav class="nav">
+    <div class="wrap">
+      <a class="logo" href="/"><span class="logo-mark">GV</span> Glassview</a>
+      <div class="nav-links"><a href="/#features">Features</a><a class="btn" href="/login">Log in</a></div>
+    </div>
+  </nav>
+
+  <main class="auth">
+    <form class="glass auth-card wide" id="signupForm" novalidate>
+      <h1>Join Glassview Pro</h1>
+      <p class="muted">Live charts, EMA Clouds, GEX Levels, daily newsletter, weekly picks and trade setups with entry and exit plans.</p>
+
+      <div class="plan-pick" role="radiogroup" aria-label="Plan">
+        <div class="plan-opt">
+          <input type="radio" name="plan" id="pMonthly" value="monthly" />
+          <label for="pMonthly"><b>$29 / month</b><span>Billed monthly · cancel anytime</span></label>
+        </div>
+        <div class="plan-opt">
+          <input type="radio" name="plan" id="pYearly" value="yearly" checked />
+          <label for="pYearly"><b>$300 / year</b><span>Save $48 · best value</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="name">Full name</label>
+        <input class="input" id="name" name="name" type="text" autocomplete="name" />
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input class="input" id="email" name="email" type="email" autocomplete="email" required />
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input class="input" id="password" name="password" type="password" autocomplete="new-password" minlength="8" required />
+      </div>
+      <div class="field">
+        <label for="promo">Promo code <span style="color: var(--faint); font-weight: 500">(optional)</span></label>
+        <input class="input" id="promo" name="promo" type="text" autocomplete="off" style="text-transform: uppercase" />
+      </div>
+
+      <label class="check">
+        <input type="checkbox" name="accept_terms" required />
+        <span>I understand Glassview is for educational and informational purposes only, is not financial advice,
+          and that trading involves risk of loss. I am responsible for my own trading decisions.</span>
+      </label>
+
+      <button class="btn btn-primary btn-block" type="submit" id="submitBtn">Create account</button>
+      <p class="msg" id="msg"></p>
+      <p class="alt">Already a member? <a href="/login">Log in</a></p>
+    </form>
+  </main>
+
+  <script src="/auth.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    if (params.get("plan") === "monthly") document.getElementById("pMonthly").checked = true;
+    if (params.get("canceled")) {
+      const m = document.getElementById("msg");
+      m.className = "msg err";
+      m.textContent = "Checkout was canceled. Your account is saved; log in any time to finish.";
+    }
+    GV.session().then((s) => {
+      if (s.stripe_enabled) document.getElementById("submitBtn").textContent = "Continue to secure checkout";
+    }).catch(() => {});
+    GV.bindForm(document.getElementById("signupForm"), async (fd) => {
+      const data = await GV.post("/api/auth", {
+        action: "signup",
+        name: fd.get("name"),
+        email: fd.get("email"),
+        password: fd.get("password"),
+        plan: fd.get("plan"),
+        promo: fd.get("promo"),
+        accept_terms: !!fd.get("accept_terms"),
+      });
+      location.href = data.next;
+    });
+  </script>
+</body>
+</html>

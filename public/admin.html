@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — Glassview</title>
+  <link rel="stylesheet" href="/site.css" />
+  <style>.add-form.gex-form { grid-template-columns: 1fr auto auto; } @media (max-width: 900px) { .add-form.gex-form { grid-template-columns: 1fr; } }</style>
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"></div>
+  <nav class="nav">
+    <div class="wrap">
+      <a class="logo" href="/"><span class="logo-mark">GV</span> Glassview Admin</a>
+      <div class="nav-links">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/desk">Desk</a>
+        <button class="btn" type="button" id="logoutBtn">Log out</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap admin-wrap">
+    <h1 style="font-size:1.6rem;letter-spacing:-0.03em">Subscribers</h1>
+    <div class="stat-row">
+      <div class="glass stat"><small>Total</small><b id="sTotal">–</b></div>
+      <div class="glass stat"><small>Active</small><b id="sActive">–</b></div>
+      <div class="glass stat"><small>Pending</small><b id="sPending">–</b></div>
+      <div class="glass stat"><small>Canceled</small><b id="sCanceled">–</b></div>
+      <div class="glass stat"><small>Monthly revenue</small><b id="sMrr">–</b></div>
+    </div>
+
+    <div class="glass notice" id="notice" style="display:none"></div>
+
+    <form class="glass add-form gex-form" id="gexForm" novalidate>
+      <div class="field" style="margin:0">
+        <label for="gexKey">GEX data key <span id="gexState" style="color:var(--muted);font-weight:500">checking…</span></label>
+        <input class="input" id="gexKey" name="key" type="password" autocomplete="off" placeholder="Paste the API key for GEX Levels" />
+      </div>
+      <button class="btn btn-primary" type="submit">Save key</button>
+      <button class="btn" type="button" id="gexClear">Remove</button>
+      <p class="msg" style="grid-column: 1 / -1; margin:0">Used on the server only for GEX Levels, the GEX scanner, buy and sell zones and expected move. It is never shown in the browser.</p>
+    </form>
+
+    <form class="glass add-form" id="addForm" novalidate>
+      <div class="field" style="margin:0"><label>Email</label><input class="input" name="email" type="email" required /></div>
+      <div class="field" style="margin:0"><label>Name</label><input class="input" name="name" type="text" /></div>
+      <div class="field" style="margin:0"><label>Plan</label>
+        <select class="input" name="plan"><option value="monthly">$29 / month</option><option value="yearly">$300 / year</option></select>
+      </div>
+      <div class="field" style="margin:0"><label>Temporary password</label><input class="input" name="password" type="text" minlength="8" required /></div>
+      <div class="field" style="margin:0"><label>Promo code</label><input class="input" name="promo" type="text" /></div>
+      <button class="btn btn-primary" type="submit">Add subscriber</button>
+      <p class="msg" style="grid-column: 1 / -1; margin:0"></p>
+    </form>
+
+    <div class="glass table-card">
+      <table>
+        <thead><tr><th>Subscriber</th><th>Plan</th><th>Promo</th><th>Status</th><th>Source</th><th>Joined</th><th></th></tr></thead>
+        <tbody id="rows"><tr><td colspan="7" style="color:var(--muted)">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script src="/auth.js"></script>
+  <script>
+    document.getElementById("logoutBtn").addEventListener("click", GV.logout);
+    const rows = document.getElementById("rows");
+    const notice = document.getElementById("notice");
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    function td(text) { const c = document.createElement("td"); c.textContent = text; return c; }
+
+    async function load() {
+      const res = await fetch("/api/admin", { credentials: "same-origin" });
+      const data = await res.json();
+      if (!res.ok && !data.users) { location.href = "/login?admin=1"; return; }
+      if (data.error) { notice.style.display = ""; notice.textContent = data.error; }
+      else if (!data.stripe_enabled) {
+        notice.style.display = "";
+        notice.textContent = "Online payments are off until a Stripe key is added. New sign-ups wait as Pending; activate them here.";
+      } else notice.style.display = "none";
+      showGex(data.gex);
+      const st = data.stats || {};
+      document.getElementById("sTotal").textContent = st.total ?? 0;
+      document.getElementById("sActive").textContent = st.active ?? 0;
+      document.getElementById("sPending").textContent = st.pending ?? 0;
+      document.getElementById("sCanceled").textContent = st.canceled ?? 0;
+      document.getElementById("sMrr").textContent = "$" + (st.mrr ?? 0).toLocaleString();
+      rows.innerHTML = "";
+      if (!data.users || !data.users.length) {
+        rows.innerHTML = '<tr><td colspan="7" style="color:var(--muted)">No subscribers yet.</td></tr>';
+        return;
+      }
+      data.users.forEach((u) => {
+        const tr = document.createElement("tr");
+        const who = document.createElement("td");
+        who.innerHTML = `<b>${esc(u.name || u.email)}</b><br><span style="color:var(--muted);font-size:.8rem">${esc(u.email)}</span>`;
+        tr.appendChild(who);
+        tr.appendChild(td(u.plan === "yearly" ? "$300 / yr" : "$29 / mo"));
+        tr.appendChild(td(u.promo || "—"));
+        const st = document.createElement("td");
+        st.innerHTML = `<span class="pill ${esc(u.status)}">${esc(u.status)}</span>`;
+        tr.appendChild(st);
+        tr.appendChild(td(u.source || "signup"));
+        tr.appendChild(td(u.created_at ? new Date(u.created_at * 1000).toLocaleDateString() : "—"));
+        const act = document.createElement("td");
+        act.style.whiteSpace = "nowrap";
+        const mk = (label, fn, cls = "") => {
+          const b = document.createElement("button");
+          b.type = "button"; b.className = `btn btn-sm ${cls}`; b.textContent = label;
+          b.addEventListener("click", async () => {
+            b.disabled = true;
+            try { await fn(); await load(); } catch (e) { alert(e.message); b.disabled = false; }
+          });
+          act.appendChild(b);
+          act.appendChild(document.createTextNode(" "));
+        };
+        if (u.status !== "active") mk("Activate", () => GV.post("/api/admin", { action: "set_status", email: u.email, status: "active" }), "btn-primary");
+        if (u.status === "active") mk("Deactivate", () => GV.post("/api/admin", { action: "set_status", email: u.email, status: "canceled" }));
+        mk("Remove", () => confirm(`Remove ${u.email}?`) ? GV.post("/api/admin", { action: "delete", email: u.email }) : Promise.resolve());
+        tr.appendChild(act);
+        rows.appendChild(tr);
+      });
+    }
+
+    function showGex(g) {
+      const el = document.getElementById("gexState");
+      if (!g) { el.textContent = ""; return; }
+      el.textContent = g.set ? `· saved, ending in ${g.last4 || "····"}${g.source === "env" ? " (from Vercel settings)" : ""}` : "· not set";
+      el.style.color = g.set ? "#6ee7b7" : "#fde68a";
+    }
+    GV.bindForm(document.getElementById("gexForm"), async (fd, msg) => {
+      const r = await GV.post("/api/admin", { action: "set_gex_key", key: fd.get("key") });
+      document.getElementById("gexKey").value = "";
+      showGex(r.gex);
+      msg.className = "msg ok"; msg.textContent = "Key saved. GEX Levels are on for all members.";
+    });
+    document.getElementById("gexClear").addEventListener("click", async () => {
+      if (!confirm("Remove the GEX data key? GEX Levels will switch off.")) return;
+      try { const r = await GV.post("/api/admin", { action: "clear_gex_key" }); showGex(r.gex); } catch (e) { alert(e.message); }
+    });
+
+    GV.bindForm(document.getElementById("addForm"), async (fd, msg) => {
+      await GV.post("/api/admin", {
+        action: "add", email: fd.get("email"), name: fd.get("name"), plan: fd.get("plan"),
+        password: fd.get("password"), promo: fd.get("promo"),
+      });
+      document.getElementById("addForm").reset();
+      msg.className = "msg ok";
+      msg.textContent = "Subscriber added and active. Share their email and temporary password with them.";
+      load();
+    });
+    load();
+  </script>
+</body>
+</html>

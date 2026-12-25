@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050811" />
+  <title>Offline — Glassview</title>
+  <link rel="stylesheet" href="/site.css" />
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"></div>
+  <main class="auth">
+    <div class="glass auth-card" style="text-align:center">
+      <img src="/icons/icon-192.png" alt="" width="72" height="72" style="border-radius:18px;margin:0 auto 14px" />
+      <h1>You're offline</h1>
+      <p class="muted">Glassview needs a connection for live prices. Reconnect and try again.</p>
+      <button class="btn btn-primary btn-block" type="button" id="retry">Try again</button>
+    </div>
+  </main>
+  <script>document.getElementById("retry").addEventListener("click", () => location.reload());</script>
+</body>
+</html>

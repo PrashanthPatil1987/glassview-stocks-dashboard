@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+test_analyzer.py
+data/daily_journal.json
+.vercel
+.env.local
+.env*.local

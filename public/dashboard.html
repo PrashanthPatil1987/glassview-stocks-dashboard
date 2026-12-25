@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Glassview 20 — Daily Top 20 Stocks Intelligence</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/live-chart.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Glass Navigation & Daily Task Bar -->
+    <header class="glass-panel topbar">
+      <div class="brand">
+        <div class="brand-mark" id="brandMark">G20</div>
+        <div>
+          <h1 id="brandTitle">Glassview 20</h1>
+          <p class="subtitle" id="brandSubtitle">Daily Top 20 Equities · Technicals, Catalysts, Sentiment &amp; OI</p>
+        </div>
+      </div>
+
+      <div class="mode-tablist" role="tablist" aria-label="Dashboard Modes">
+        <button type="button" role="tab" id="tabTop20" class="mode-tab" aria-selected="true" tabindex="0" data-mode="top20">
+          Glassview 20
+        </button>
+        <button type="button" role="tab" id="tabMomentum" class="mode-tab" aria-selected="false" tabindex="-1" data-mode="momentum">
+          Momentum Stocks
+        </button>
+      </div>
+
+      <div class="daily-task-controls">
+        <div class="task-pill" id="dailyDatePill">
+          <span class="dot live-dot"></span>
+          <span id="taskDateText">Daily Task · Loading...</span>
+        </div>
+        <div class="task-pill progress-pill">
+          <span>Reviewed:</span>
+          <strong id="reviewedCounter">0 / 20</strong>
+        </div>
+        <label class="live-toggle" title="Fetch real-time Yahoo Finance quotes & auto-sync every 60s">
+          <input type="checkbox" id="liveFetchToggle" checked />
+          <span>Live Real-Time (60s)</span>
+        </label>
+        <button class="btn-glass-primary" id="refreshBtn" type="button">
+          <span class="btn-icon">&#x21bb;</span>
+          <span>Run Daily Refresh</span>
+        </button>
+        <a class="btn-glass-secondary hidden" id="adminLink" href="/admin">Admin</a>
+        <button class="btn-glass-secondary" id="logoutBtn" type="button">Log out</button>
+      </div>
+    </header>
+
+    <!-- KPI & Daily Brief Strip -->
+    <section class="kpi-grid" aria-label="Market Summary">
+      <article class="glass-panel kpi-card">
+        <span class="kpi-label" id="kpi1Label">Bullish Sentiment (&ge;70)</span>
+        <div class="kpi-value" id="kpiBullish">-- / 20</div>
+        <span class="kpi-sub" id="kpiMode">Baseline Mode</span>
+      </article>
+      <article class="glass-panel kpi-card">
+        <span class="kpi-label" id="kpi2Label">Above 200-Day EMA</span>
+        <div class="kpi-value" id="kpiAbove200">-- / 20</div>
+        <span class="kpi-sub" id="kpi2Sub">Primary Trend Breadth</span>
+      </article>
+      <article class="glass-panel kpi-card">
+        <span class="kpi-label" id="kpi3Label">Avg Composite Sentiment</span>
+        <div class="kpi-value" id="kpiAvgSent">--</div>
+        <span class="kpi-sub" id="kpi3Sub">0–100 Analyst + Flow Score</span>
+      </article>
+      <article class="glass-panel kpi-card">
+        <span class="kpi-label" id="kpi4Label">Aggregate Top-20 OI</span>
+        <div class="kpi-value" id="kpiTotalOI">-- M</div>
+        <span class="kpi-sub" id="kpi4Sub">Total Active Options Contracts</span>
+      </article>
+    </section>
+
+    <section class="glass-panel daily-brief-bar">
+      <div class="brief-badge" id="briefBadge">Daily Task Brief</div>
+      <p id="dailyBriefText">Loading today's Top 20 market regime summary...</p>
+    </section>
+
+    <!-- Filter, Search & Sort Controls -->
+    <section class="glass-panel toolbar">
+      <div class="toolbar-top">
+        <div class="search-box">
+          <span class="search-icon">&#x1F50D;</span>
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Filter by ticker, company, catalyst, or signal..."
+            aria-label="Search stocks"
+          />
+        </div>
+
+        <div class="toolbar-actions">
+          <select id="capFilterSelect" class="glass-select hidden" aria-label="Market cap tier filter">
+            <option value="all">All Caps (S / M / L)</option>
+            <option value="Small Cap">Small Cap (&lt;$2B)</option>
+            <option value="Mid Cap">Mid Cap ($2B–$10B)</option>
+            <option value="Large Cap">Large Cap ($10B+)</option>
+          </select>
+
+          <select id="quickFilterSelect" class="glass-select" aria-label="Quick technical filter">
+            <option value="all">All Statuses</option>
+            <option value="unreviewed">Unreviewed Today</option>
+            <option value="near_support">Near Support (&le;2.5%)</option>
+            <option value="near_resistance">Near Resistance (&le;2.5%)</option>
+            <option value="bullish_stack">Full Bullish EMA Stack</option>
+          </select>
+
+          <select id="sortSelect" class="glass-select" aria-label="Sort stocks">
+            <option value="rank">Sort: Market Cap Rank</option>
+            <option value="change_desc">Sort: Top Gainers</option>
+            <option value="change_asc">Sort: Top Losers</option>
+            <option value="sentiment_desc">Sort: Highest Sentiment</option>
+            <option value="rr_desc">Sort: Best Risk / Reward</option>
+            <option value="oi_desc">Sort: Highest Options OI</option>
+          </select>
+
+          <div class="view-toggle" role="group" aria-label="View layout">
+            <button type="button" class="view-btn active" data-view="grid">Cards</button>
+            <button type="button" class="view-btn" data-view="table">Matrix</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sector-pills" id="sectorPills"></div>
+    </section>
+
+    <!-- Main Stock Cards / Matrix Container -->
+    <main id="stocksContainer" class="stocks-grid" aria-live="polite"></main>
+
+    <footer class="glass-panel dash-disclaimer">
+      <strong>Risk disclaimer:</strong> Glassview is for educational and informational purposes only and is not financial,
+      investment or trading advice. We are not registered financial advisers. Setups, levels, entry and exit plans, picks and
+      newsletters are not recommendations to buy or sell any security. Trading involves substantial risk of loss; do your own
+      research and consult a licensed professional before investing.
+    </footer>
+  </div>
+
+  <!-- Click-Through Stock Deep-Dive Modal -->
+  <div id="detailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="glass-panel modal-shell">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="rank-chip" id="modalRank">#1</span>
+          <div>
+            <div class="modal-ticker-row">
+              <h2 id="modalTitle">AAPL</h2>
+              <span class="sector-chip" id="modalSector">Mega-Cap Tech</span>
+              <span class="signal-chip" id="modalSignal">Momentum</span>
+              <span class="cap-tag hidden" id="modalCapTier">Large Cap</span>
+              <span class="rs-badge hidden" id="modalRsBadge">vs SMH +0.0%</span>
+            </div>
+            <p class="modal-company" id="modalCompany">Apple Inc.</p>
+          </div>
+        </div>
+
+        <div class="modal-price-group">
+          <div class="modal-price" id="modalPrice">$0.00</div>
+          <div class="modal-change" id="modalChange">+0.00%</div>
+        </div>
+
+        <div class="modal-nav-actions">
+          <button type="button" class="btn-icon-glass" id="modalReviewBtn" title="Mark reviewed in today's daily task">
+            &#x2713; Review
+          </button>
+          <button type="button" class="btn-icon-glass" id="prevStockBtn" title="Previous stock (Left Arrow)">&#x2190;</button>
+          <button type="button" class="btn-icon-glass" id="nextStockBtn" title="Next stock (Right Arrow)">&#x2192;</button>
+          <button type="button" class="btn-icon-glass close-btn" id="closeModalBtn" title="Close (Esc)">&#x2715;</button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <!-- Live Price Chart: candles, EMA 10/21/50/200, EMA Clouds, S/R and GEX levels -->
+        <section class="glass-subpanel chart-section live-chart-panel">
+          <div class="lc-topbar">
+            <div class="lc-title">
+              <h3>Live Price Action</h3>
+              <span class="lc-status loading" id="lcStatus" data-kind="loading">
+                <span class="lc-pulse"></span><span id="lcStatusText">Loading live data…</span>
+              </span>
+            </div>
+            <div class="lc-actions">
+              <div class="lc-timeframes" id="lcTimeframes" role="group" aria-label="Timeframe">
+                <button type="button" data-tf="1m">1m</button>
+                <button type="button" data-tf="5m" class="active">5m</button>
+                <button type="button" data-tf="15m">15m</button>
+                <button type="button" data-tf="1h">1H</button>
+                <button type="button" data-tf="1d">1D</button>
+              </div>
+              <button type="button" class="lc-icon-btn" id="lcFitBtn" title="Jump to latest">&#x21E5;</button>
+            </div>
+          </div>
+
+          <div class="lc-ohlc" id="lcOhlc"></div>
+
+          <div class="lc-chart-wrap">
+            <div id="liveChart"></div>
+            <canvas id="emaChartCanvas" hidden></canvas>
+          </div>
+
+          <div class="ema-legend-toggles lc-legend" id="emaToggles">
+            <span class="lc-legend-group">EMA</span>
+            <label class="legend-chip c-ema10"><input type="checkbox" data-lc="ema10" checked /> 10</label>
+            <label class="legend-chip c-ema21"><input type="checkbox" data-lc="ema21" checked /> 21</label>
+            <label class="legend-chip c-ema50"><input type="checkbox" data-lc="ema50" checked /> 50</label>
+            <label class="legend-chip c-ema200"><input type="checkbox" data-lc="ema200" checked /> 200</label>
+            <span class="lc-legend-group">EMA Clouds</span>
+            <label class="legend-chip c-cloud1"><input type="checkbox" data-lc="cloud512" checked /> 5 / 12</label>
+            <label class="legend-chip c-cloud2"><input type="checkbox" data-lc="cloud89" /> 8 / 9</label>
+            <label class="legend-chip c-cloud3"><input type="checkbox" data-lc="cloud3450" checked /> 34 / 50</label>
+            <span class="lc-legend-group">Levels</span>
+            <label class="legend-chip c-levels"><input type="checkbox" data-lc="sr" checked /> S / R</label>
+            <label class="legend-chip c-gex"><input type="checkbox" data-lc="gex" checked /> GEX Levels</label>
+            <label class="legend-chip c-ext" id="lcExtChip"><input type="checkbox" data-lc="ext" checked /> Pre / Post</label>
+            <label class="legend-chip c-vol"><input type="checkbox" data-lc="volume" checked /> Volume</label>
+          </div>
+          <p class="lc-footnote">Yahoo Finance data, refreshed every 10–15s while open. Shaded bars are pre-market and post-market.</p>
+        </section>
+
+        <!-- Primary 4-Column Stat Cards: EMAs, Support/Resistance, Sentiment, OI -->
+        <div class="detail-grid-4">
+          <!-- EMA 10, 21, 50, 200 -->
+          <section class="glass-subpanel">
+            <h3>EMA Stack (10 / 21 / 50 / 200)</h3>
+            <div class="ema-stack-badge" id="modalEmaStackLabel">--</div>
+            <div class="kv-list" id="modalEmaList"></div>
+          </section>
+
+          <!-- Support & Resistance -->
+          <section class="glass-subpanel">
+            <h3 id="modalSrTitle">Support &amp; Resistance</h3>
+            <div class="sr-ladder-detail" id="modalSrLadder"></div>
+            <div class="kv-list" id="modalSrList"></div>
+          </section>
+
+          <!-- Sentiment & Analyst Consensus -->
+          <section class="glass-subpanel">
+            <h3 id="modalSentTitle">Sentiment &amp; Flow</h3>
+            <div class="sentiment-meter-wrap">
+              <div class="sentiment-score-row">
+                <strong id="modalSentScore">--</strong>
+                <span id="modalSentLabel">--</span>
+              </div>
+              <div class="sentiment-bar-track">
+                <div class="sentiment-bar-fill" id="modalSentBar"></div>
+              </div>
+            </div>
+            <div class="kv-list" id="modalSentList"></div>
+          </section>
+
+          <!-- Open Interest (OI) / GEX or Previous Hold Levels -->
+          <section class="glass-subpanel">
+            <h3 id="modalOiTitle">Open Interest (OI) &amp; Options</h3>
+            <div class="oi-split-bar" id="modalOiBar"></div>
+            <div class="kv-list" id="modalOiList"></div>
+          </section>
+        </div>
+
+        <!-- Catalyst + Extra Technical/Fundamental Stats -->
+        <div class="detail-grid-2">
+          <section class="glass-subpanel">
+            <div class="section-header">
+              <h3>Catalysts &amp; Event Drivers</h3>
+              <span class="event-countdown" id="modalEventCountdown">--</span>
+            </div>
+            <p class="catalyst-headline" id="modalCatalystHeadline">--</p>
+            <p class="catalyst-next" id="modalNextEvent">--</p>
+            <ul class="bullet-list" id="modalCatalystDrivers"></ul>
+          </section>
+
+          <section class="glass-subpanel">
+            <h3>Technical &amp; Fundamental Stats</h3>
+            <div class="extra-stats-grid" id="modalExtraStats"></div>
+            <div class="w52-box">
+              <div class="w52-labels">
+                <span id="modal52Low">52W Low: --</span>
+                <span id="modal52Pos">Position: --%</span>
+                <span id="modal52High">52W High: --</span>
+              </div>
+              <div class="w52-track">
+                <div class="w52-fill" id="modal52Fill"></div>
+                <div class="w52-dot" id="modal52Dot"></div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Pros & Cons + Daily Analyst Note -->
+        <div class="detail-grid-3">
+          <section class="glass-subpanel pros-panel">
+            <h3>Bullish Pros</h3>
+            <ul class="pros-cons-list pros" id="modalProsList"></ul>
+          </section>
+
+          <section class="glass-subpanel cons-panel">
+            <h3>Bearish Cons &amp; Risks</h3>
+            <ul class="pros-cons-list cons" id="modalConsList"></ul>
+          </section>
+
+          <section class="glass-subpanel note-panel">
+            <h3>Daily Task Note</h3>
+            <textarea
+              id="modalNoteInput"
+              rows="4"
+              placeholder="Write your daily trade plan, alert level, or thesis note for this stock..."
+            ></textarea>
+            <div class="note-actions">
+              <span class="note-status" id="noteSavedStatus">Saved locally</span>
+              <button type="button" class="btn-glass-secondary" id="saveNoteBtn">Save Note</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lightweight-charts@5.4.0/dist/lightweight-charts.standalone.production.js"></script>
+  <script src="/app.js"></script>
+  <script src="/live-chart.js"></script>
+  <script src="/auth.js"></script>
+  <script>
+    document.getElementById("logoutBtn").addEventListener("click", GV.logout);
+    GV.session().then((s) => {
+      if (s.session && s.session.role === "admin") document.getElementById("adminLink").classList.remove("hidden");
+    }).catch(() => {});
+  </script>
+</body>
+</html>
