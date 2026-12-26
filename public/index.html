@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Glassview — Institutional Equity Intelligence &amp; Trading Desk</title>
-  <meta name="description" content="Glassview gives active traders live charts with EMA Clouds and GEX Levels, a daily Top 20 brief, momentum catalyst movers, trade setups with entry and exit plans, a daily newsletter and weekly picks." />
+  <title>Glassview — Equity Intelligence &amp; Trading Desk</title>
+  <meta name="description" content="Live candlestick charts with EMA Clouds and GEX Levels, up to 6 charts per screen, real-time market breadth, and a daily Top 20 brief." />
   <meta name="color-scheme" content="light" />
   <meta name="theme-color" content="#f5f2ea" />
   <script>
@@ -27,8 +27,7 @@
         <span>Glassview</span>
       </a>
       <div class="nav-links">
-        <a href="#platform" class="hide-sm">Platform</a>
-        <a href="#features" class="hide-sm">Capabilities</a>
+        <a href="#features" class="hide-sm">Features</a>
         <a href="#pricing" class="hide-sm">Pricing</a>
         <div data-gv-theme-mount></div>
         <a href="/login">Log in</a>
@@ -37,19 +36,21 @@
     </div>
   </nav>
 
-  <header class="hero">
+  <header class="hero hero-compact">
     <div class="wrap">
-      <span class="hero-kicker">Market Intelligence Platform</span>
       <h1>Your trading desk, on one sheet of glass.</h1>
       <p class="lead">
-        Glassview turns the equity market into a structured daily plan: live candlestick charts with Ripster EMA Clouds
-        and GEX Levels, a 6-chart multi-timeframe wall, real-time market breadth, and a ranked Top 20 brief.
+        Live candlestick charts with EMA Clouds and GEX Levels, a 6-chart wall, market breadth, and a ranked Top 20 brief.
       </p>
       <div class="hero-cta">
         <a class="btn btn-primary btn-lg" href="/signup?plan=yearly">Get Glassview Pro</a>
-        <a class="btn btn-lg" href="/dashboard">Open Dashboard Demo</a>
+        <a class="btn btn-lg" href="/dashboard">Open Dashboard</a>
       </div>
-      <p class="hero-note"><span class="deal-pill">Limited-Time 50% Off</span> Monthly <s class="price-was">$58</s> <strong>$29</strong> or yearly <s class="price-was">$600</s> <strong>$300</strong> &middot; Ivory Light, Dark &amp; Aurora themes &middot; Up to 6 live charts per screen</p>
+      <p class="hero-note">
+        <span class="deal-pill">50% Off</span>
+        <s class="price-was">$58</s> <strong>$29/mo</strong> &middot;
+        <s class="price-was">$600</s> <strong>$300/yr</strong>
+      </p>
 
       <div class="preview" aria-label="Interactive Glassview dashboard preview">
         <div class="preview-chrome">
@@ -70,7 +71,7 @@
           </div>
         </div>
 
-        <!-- Tab 1: Realistic Single Candlestick + EMA Clouds + GEX Chart -->
+        <!-- Tab 1: Live Chart -->
         <div class="preview-body" data-preview-pane="single">
           <div class="mock-chart-pane">
             <div class="mock-chart-head">
@@ -101,7 +102,7 @@
           </div>
 
           <div class="mock-side">
-            <div class="mock-side-title">Glassview Watchlist &middot; Click to Switch</div>
+            <div class="mock-side-title">Watchlist &middot; Click to switch</div>
             <div id="heroWatchlist" class="mock-watchlist"></div>
             <div class="mock-summary-strip">
               <div class="mock-stat">
@@ -116,16 +117,16 @@
           </div>
         </div>
 
-        <!-- Tab 2: Multi-Chart Wall (6 Charts Simultaneously) -->
+        <!-- Tab 2: Multi-Chart (6) -->
         <div class="preview-multi-pane" data-preview-pane="multi" hidden>
           <div class="hero-multi-head">
-            <span><strong>MTF Clouds Wall</strong> &middot; 6 concurrent charts with live 5/12 &amp; 34/50 EMA Clouds and GEX levels</span>
+            <span><strong>MTF Clouds Wall</strong> &middot; 6 concurrent charts with EMA Clouds &amp; GEX levels</span>
             <a class="btn btn-sm btn-primary" href="/dashboard#multichart">Open 6-Chart Wall &rarr;</a>
           </div>
           <div class="hero-multi-grid" id="heroMultiGrid"></div>
         </div>
 
-        <!-- Tab 3: Ivory-Inspired Market Breadth Desk -->
+        <!-- Tab 3: Market Breadth -->
         <div class="preview-breadth-pane" data-preview-pane="breadth" hidden>
           <div class="breadth-kpi-row">
             <div class="b-kpi"><span>Ripster score</span><b style="color:var(--amber)">+11</b></div>
@@ -140,7 +141,7 @@
               <div class="bc-title">Ripster score <small>EMA Clouds system</small></div>
               <div id="heroBreadthGauge" class="gauge-host"></div>
               <div class="gauge-big-val" style="color:var(--amber)">+11</div>
-              <div class="gauge-sub">Split: clouds mixed across the market <span style="color:var(--emerald)">&#9650; +2 in 30m</span></div>
+              <div class="gauge-sub">Split: mixed across market <span style="color:var(--emerald)">&#9650; +2 in 30m</span></div>
               <div class="mini-gauges">
                 <div class="mini-gauge">
                   <small>NYSE A-D</small>
@@ -182,246 +183,73 @@
     </div>
   </header>
 
-  <div class="metrics-strip">
-    <div class="wrap">
-      <div class="metrics-grid">
-        <div class="metric-cell">
-          <strong>6 Charts</strong>
-          <span>Multi-chart screen with live clouds</span>
-        </div>
-        <div class="metric-cell">
-          <strong>~3,000</strong>
-          <span>Stocks tracked for EMA Cloud breadth</span>
-        </div>
-        <div class="metric-cell">
-          <strong>3 Themes</strong>
-          <span>Ivory Light, Dark &amp; Aurora glass</span>
-        </div>
-        <div class="metric-cell">
-          <strong>5 TFs</strong>
-          <span>1m, 5m, 15m, 1H &amp; 1D live bars</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <section class="block" id="platform">
+  <section class="block block-clean" id="features">
     <div class="wrap">
       <div class="section-head">
-        <div class="kicker">Core Architecture</div>
-        <h2>Three workspaces designed to work together</h2>
-        <p>Move from morning regime context to intraday execution and daily review without juggling tabs.</p>
+        <h2>Everything you need in one desk</h2>
+        <p>Built for pre-market prep, intraday execution, and end-of-day review.</p>
       </div>
-      <div class="pillars">
-        <article class="glass pillar">
-          <div class="pillar-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>
-          </div>
-          <h3>Live Charts &amp; Levels</h3>
-          <p>Interactive candlestick charts with pre-market and post-market shading, EMA ribbons, multi-timeframe clouds, and dealer gamma walls.</p>
-          <ul class="pillar-list">
-            <li>EMA 10 / 21 / 50 / 200 ribbon</li>
-            <li>5/12, 8/9 &amp; 34/50 EMA Clouds</li>
-            <li>GEX walls, gamma flip &amp; S1/R1 levels</li>
-          </ul>
+      <div class="features features-6">
+        <article class="glass feature">
+          <div class="f-head"><div class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="7" rx="1"/><rect x="14" y="4" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="6" rx="1"/><rect x="14" y="14" width="7" height="6" rx="1"/></svg></div><h3>6-Chart Wall</h3></div>
+          <p>View up to 6 live charts side-by-side on 1m–1D with pre/post shading and synced overlays.</p>
         </article>
-        <article class="glass pillar">
-          <div class="pillar-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="7" rx="1.5"/><rect x="14" y="4" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="6" rx="1.5"/><rect x="14" y="14" width="7" height="6" rx="1.5"/></svg>
-          </div>
-          <h3>Glassview 20 &amp; Momentum</h3>
-          <p>Daily brief on the top 20 US leaders paired with a multi-cap momentum radar tracking &plusmn;2%+ catalyst movers against their sector ETF.</p>
-          <ul class="pillar-list">
-            <li>Options OI, PCR, IV &amp; max pain</li>
-            <li>Relative strength vs sector ETF</li>
-            <li>Card &amp; dense matrix filtering</li>
-          </ul>
+        <article class="glass feature">
+          <div class="f-head"><div class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16c4-6 8-6 12-10l4 2"/></svg></div><h3>EMA Clouds &amp; GEX</h3></div>
+          <p>5/12, 8/9 &amp; 34/50 clouds, EMA 10/21/50/200, Call/Put walls, gamma flip, and S/R levels.</p>
         </article>
-        <article class="glass pillar">
-          <div class="pillar-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="3"/></svg>
-          </div>
-          <h3>Trading Desk &amp; Scanner</h3>
-          <p>Institutional context in one view: market breadth, sector rotation, GEX scanner, buy/sell zones, day-trade plans, and insider filings.</p>
-          <ul class="pillar-list">
-            <li>0DTE &amp; multi-expiry expected move</li>
-            <li>ORB, VWAP &amp; cloud pullback scores</li>
-            <li>Curated long picks &amp; learning board</li>
-          </ul>
+        <article class="glass feature">
+          <div class="f-head"><div class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div><h3>Top 20 &amp; Momentum</h3></div>
+          <p>Ranked daily Top 20 brief plus &plusmn;2% catalyst movers with options OI and sector strength.</p>
+        </article>
+        <article class="glass feature">
+          <div class="f-head"><div class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div><h3>Breadth &amp; Rotation</h3></div>
+          <p>~3,000-stock EMA Cloud breadth, NYSE/Nasdaq A-D gauges, 11 sectors, and 25 themes.</p>
+        </article>
+        <article class="glass feature">
+          <div class="f-head"><div class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3>Scanners &amp; Plans</h3></div>
+          <p>GEX scanner, buy/sell zones, ORB/VWAP day-trade plans, expected move, and long picks.</p>
+        </article>
+        <article class="glass feature">
+          <div class="f-head"><div class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><h3>Catalysts &amp; Journal</h3></div>
+          <p>Live news, insider filings, learning board, daily notes, and Ivory / Dark / Aurora themes.</p>
         </article>
       </div>
     </div>
   </section>
 
-  <section class="block block-tight">
-    <div class="wrap">
-      <div class="section-head">
-        <div class="kicker">Daily Workflow</div>
-        <h2>Structured clarity before, during, and after the bell</h2>
-      </div>
-      <div class="workflow">
-        <article class="glass step-card">
-          <div class="step-num">01 &middot; Pre-market</div>
-          <h3>Set the regime</h3>
-          <p>Read the daily newsletter, scan 11 sectors and 25 themes for rotation, and mark key GEX and S1/R1 levels before the opening print.</p>
-        </article>
-        <article class="glass step-card">
-          <div class="step-num">02 &middot; Intraday</div>
-          <h3>Execute the plan</h3>
-          <p>Monitor live bars across 5 timeframes, check buy and sell zones with defined R/R, and track catalyst movers beating their sector.</p>
-        </article>
-        <article class="glass step-card">
-          <div class="step-num">03 &middot; Review</div>
-          <h3>Log what mattered</h3>
-          <p>Check off reviewed names in the Glassview 20 matrix, record trade notes in your daily journal, and refine setups for tomorrow.</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section class="block" id="features">
-    <div class="wrap">
-      <div class="section-head">
-        <div class="kicker">Everything in Glassview Pro</div>
-        <h2>Built for traders who want the plan, not the noise</h2>
-        <p>Every tool below is included on both Monthly and Yearly memberships.</p>
-      </div>
-      <div class="features">
-        <article class="glass feature">
-          <div class="f-head"><div class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg></div><h3>Live charts</h3></div>
-          <p>Candles updating every few seconds on 1m, 5m, 15m, 1H and 1D, with pre-market and post-market sessions shaded.</p>
-        </article>
-        <article class="glass feature">
-          <div class="f-head"><div class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16c4-6 8-6 12-10l4 2"/></svg></div><h3>EMA Clouds &amp; ribbon</h3></div>
-          <p>EMA 10 / 21 / 50 / 200 plus 5/12, 8/9 and 34/50 EMA Clouds to read trend and pullbacks at a glance.</p>
-        </article>
-        <article class="glass feature">
-          <div class="f-head"><div class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16M4 16h16M8 4v16"/></svg></div><h3>GEX Levels</h3></div>
-          <p>Call walls, put walls, gamma flip and max pain drawn right on the chart, next to support and resistance.</p>
-        </article>
-        <article class="glass feature">
-          <div class="f-head"><div class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4z"/></svg></div><h3>Glassview 20 brief</h3></div>
-          <p>The top 20 US equities ranked every day with technicals, catalysts, sentiment, options open interest and market regime.</p>
-        </article>
-        <article class="glass feature">
-          <div class="f-head"><div class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div><h3>Momentum movers</h3></div>
-          <p>Small, mid and large caps moving &plusmn;2% or more on a catalyst, with sector relative strength and prior hold levels.</p>
-        </article>
-        <article class="glass feature">
-          <div class="f-head"><div class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div><h3>Market breadth</h3></div>
-          <p>See how many of ~3,000 stocks sit above or below their EMA Clouds right now, plus a daily breadth monitor of 4% movers.</p>
-        </article>
-        <article class="glass feature">
-          <div class="f-head"><div class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></div><h3>Sector rotation</h3></div>
-          <p>Indexes, 11 sectors and 25 themes ranked by today and the last 7 days, so you trade alongside the strongest groups.</p>
-        </article>
-        <article class="glass feature">
-          <div class="f-head"><div class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 12l5-5"/></svg></div><h3>GEX scanner</h3></div>
-          <p>Top names measured against their nearest call wall, put wall and gamma flip, with cloud trend and relative volume.</p>
-        </article>
-        <article class="glass feature">
-          <div class="f-head"><div class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 17h16M10 4v6M14 14v6"/></svg></div><h3>Buy &amp; sell zones</h3></div>
-          <p>Names closest to GEX support or resistance right now, each paired with a stop, a target and reward-to-risk ratio.</p>
-        </article>
-        <article class="glass feature">
-          <div class="f-head"><div class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3>Day-trade plan</h3></div>
-          <p>Opening-range breakout, VWAP, EMA Cloud pullbacks and volume breakouts scored live on 10-minute bars.</p>
-        </article>
-        <article class="glass feature">
-          <div class="f-head"><div class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16V4z"/></svg></div><h3>Expected move</h3></div>
-          <p>The options-implied range for each expiry and today's 0DTE box, showing how far a stock is priced to move.</p>
-        </article>
-        <article class="glass feature">
-          <div class="f-head"><div class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"/></svg></div><h3>Long picks</h3></div>
-          <p>Strong companies in daily uptrends, graded Excellent, Better or Good on pullbacks to key EMAs and trendlines.</p>
-        </article>
-        <article class="glass feature">
-          <div class="f-head"><div class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg></div><h3>News &amp; insider catalysts</h3></div>
-          <p>Live headlines, analyst upgrades, downgrades, price-target changes, and insider transactions filed in the last two days.</p>
-        </article>
-        <article class="glass feature">
-          <div class="f-head"><div class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L2 8l10 5 10-5-10-5z"/><path d="M6 10v5c0 2 3 4 6 4s6-2 6-4v-5"/></svg></div><h3>Learning board</h3></div>
-          <p>Every setup explained with a real chart: what it is, how to read it, and where to enter, stop and take profit.</p>
-        </article>
-        <article class="glass feature">
-          <div class="f-head"><div class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg></div><h3>Trade setups &amp; plans</h3></div>
-          <p>Entry zones, stop levels, targets and risk/reward built from EMA stacks, S1/S2, R1/R2, RSI and ATR.</p>
-        </article>
-        <article class="glass feature">
-          <div class="f-head"><div class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></div><h3>Daily brief &amp; weekly picks</h3></div>
-          <p>A pre-market newsletter every trading day plus a curated weekly shortlist with key levels and catalysts.</p>
-        </article>
-        <article class="glass feature">
-          <div class="f-head"><div class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><h3>Daily review journal</h3></div>
-          <p>Mark names reviewed, save trade notes and maintain a persistent daily log of your plan for each stock.</p>
-        </article>
-        <article class="glass feature">
-          <div class="f-head"><div class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h3>Private member access</h3></div>
-          <p>Your own authenticated session on any device, with market tools reserved exclusively for active subscribers.</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section class="block" id="pricing">
+  <section class="block block-clean" id="pricing">
     <div class="wrap">
       <div class="section-head">
         <div class="kicker">Limited-Time Deal &middot; 50% Off</div>
-        <h2>One product. Half price for a limited time.</h2>
-        <p>Full access on both plans — lock in 50% off regular pricing today. Yearly saves an extra $48 compared to monthly billing.</p>
+        <h2>Simple pricing</h2>
+        <p>Full access on both plans. Promo codes accepted at checkout.</p>
       </div>
       <div class="pricing">
         <article class="glass plan">
-          <span class="badge badge-deal">Limited Time &middot; 50% Off</span>
+          <span class="badge badge-deal">50% Off</span>
           <h3>Monthly</h3>
           <div class="price"><s class="price-was">$58</s>$29<small> / month</small></div>
-          <div class="price-deal-row"><span class="deal-pill">50% OFF</span><span style="font-size:0.78rem;color:var(--muted)">Limited-time deal</span></div>
-          <p class="sub" style="margin-top:6px">Billed monthly. Cancel anytime.</p>
+          <p class="sub">Billed monthly &middot; cancel anytime</p>
           <ul class="checks">
-            <li>Live charts with pre- and post-market shading</li>
-            <li>EMA Clouds, EMA ribbon and GEX Levels</li>
-            <li>Glassview 20 daily brief &amp; momentum movers</li>
-            <li>Trading desk: breadth, sectors, GEX scanner, zones</li>
-            <li>Day-trade plan, expected move and long picks</li>
-            <li>News, analyst catalysts, insiders and learning board</li>
-            <li>Trade setups with entry &amp; exit plans</li>
-            <li>Daily newsletter, weekly picks &amp; review journal</li>
+            <li>Live charts, EMA Clouds &amp; 6-chart wall</li>
+            <li>Glassview 20, Momentum &amp; full Trading Desk</li>
+            <li>Scanners, trade setups, news &amp; daily journal</li>
           </ul>
           <a class="btn btn-block" href="/signup?plan=monthly">Claim 50% off monthly</a>
         </article>
         <article class="glass plan featured">
-          <span class="badge">Limited Time &middot; 50% Off + Save $48</span>
+          <span class="badge">50% Off + Save $48</span>
           <h3>Yearly</h3>
           <div class="price"><s class="price-was">$600</s>$300<small> / year</small></div>
-          <div class="price-deal-row"><span class="deal-pill">50% OFF</span><span style="font-size:0.78rem;color:var(--muted)">Best value &middot; limited-time deal</span></div>
-          <p class="sub" style="margin-top:6px">Billed annually, about $25 per month.</p>
+          <p class="sub">About $25/mo &middot; 2 months free</p>
           <ul class="checks">
-            <li>Everything included in Monthly</li>
-            <li>Live charts with pre- and post-market shading</li>
-            <li>EMA Clouds, EMA ribbon and GEX Levels</li>
-            <li>Glassview 20 + momentum catalyst radar</li>
-            <li>Full trading desk and learning board</li>
-            <li>Trade setups with entry &amp; exit plans</li>
-            <li>Daily newsletter &amp; weekly picks</li>
-            <li>Two months free versus monthly billing</li>
+            <li>Everything in Monthly</li>
+            <li>Best value — save an extra $48 vs monthly</li>
+            <li>Priority member access on all devices</li>
           </ul>
           <a class="btn btn-primary btn-block" href="/signup?plan=yearly">Claim 50% off yearly</a>
         </article>
-      </div>
-      <p class="promo-note">Have a promo code? Enter it at sign-up and your discount is applied to your plan.</p>
-    </div>
-  </section>
-
-  <section class="block block-tight" id="disclaimer">
-    <div class="wrap">
-      <div class="glass disclaimer">
-        <strong>Risk disclaimer.</strong> Glassview is provided for educational and informational purposes only.
-        We are not registered investment advisers, brokers or financial professionals, and nothing on this site or in our
-        newsletters, picks, setups or entry and exit plans is financial, investment, tax or legal advice, or a recommendation
-        to buy or sell any security. Trading stocks and options involves substantial risk of loss and is not suitable for
-        every investor. Past performance does not guarantee future results. Market data may be delayed or inaccurate.
-        Always do your own research and consider speaking with a licensed financial professional before making any
-        investment decision. You are solely responsible for your own trades.
       </div>
     </div>
   </section>
@@ -429,7 +257,7 @@
   <footer>
     <div class="wrap">
       <div>&copy; <span id="yr"></span> Glassview &middot; <a href="/login">Member login</a></div>
-      <div class="foot-disclaimer">For educational and informational purposes only. Not financial advice. Trading involves risk of loss.</div>
+      <div class="foot-disclaimer">Educational and informational purposes only — not financial advice. Trading involves substantial risk of loss.</div>
     </div>
   </footer>
   <script src="/theme.js"></script>
