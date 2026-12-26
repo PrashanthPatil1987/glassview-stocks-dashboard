@@ -53,7 +53,7 @@ window.GV = {
   add("link", { rel: "manifest", href: "/manifest.webmanifest", crossorigin: "use-credentials" });
   add("link", { rel: "icon", type: "image/png", href: "/icons/favicon.png" });
   add("link", { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png" });
-  add("meta", { name: "theme-color", content: "#e3ece9" });
+  add("meta", { name: "theme-color", content: "#f3f6f6" });
   add("meta", { name: "apple-mobile-web-app-capable", content: "yes" });
   add("meta", { name: "apple-mobile-web-app-title", content: "Glassview" });
   if ("serviceWorker" in navigator) {
@@ -80,17 +80,10 @@ window.GV = {
     const links = [["overview", "Market overview"], ["charts", "Charts"], ["analyze", "Analyze"], ["daytrade", "Day-trade plan"],
       ["snapshot", "GEX scanner"], ["buyzone", "Buy zone"], ["sellzone", "Sell zone"], ["longpicks", "Long picks"],
       ["news", "News"], ["catalysts", "Catalysts"], ["leaders", "Leaderboard"], ["learn", "Learning board"]];
-    const st = document.createElement("style");
-    st.textContent = "#gvApps{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;margin:0 0 14px;border-radius:14px;" +
-      "background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.9);backdrop-filter:blur(12px);font-size:13px}" +
-      "#gvApps b{margin-right:6px;opacity:.75;font-weight:600}#gvApps a{color:inherit;text-decoration:none;padding:5px 12px;border-radius:999px;" +
-      "border:1px solid rgba(14,28,25,.12);background:rgba(255,255,255,.6);font-weight:600}#gvApps a:hover{border-color:#0d9488}" +
-      "#gvApps a.on{background:#0d9488;color:#fff;border-color:transparent}";
-    document.head.appendChild(st);
     const el = document.createElement("nav");
     el.id = "gvApps";
     el.setAttribute("aria-label", "Glassview sections");
-    el.innerHTML = '<a class="on" href="/dashboard">Glassview 20 &amp; Momentum</a><b>Trading desk:</b>' +
+    el.innerHTML = '<a class="on" href="/dashboard">Glassview 20 &amp; Momentum</a><span class="gv-suite-sep" aria-hidden="true"></span><b>Desk</b>' +
       links.map(([id, label]) => `<a href="/desk#/${id}">${label}</a>`).join("");
     shell.insertBefore(el, shell.firstChild);
   };

@@ -15,13 +15,13 @@
   </div>
 
   <div class="app-shell">
-    <!-- Top Glass Navigation & Daily Task Bar -->
+    <!-- Top Navigation & Daily Task Bar -->
     <header class="glass-panel topbar">
       <div class="brand">
         <div class="brand-mark" id="brandMark">G20</div>
         <div>
           <h1 id="brandTitle">Glassview 20</h1>
-          <p class="subtitle" id="brandSubtitle">Daily Top 20 Equities · Technicals, Catalysts, Sentiment &amp; OI</p>
+          <p class="subtitle" id="brandSubtitle">Daily Top 20 Equities &middot; Technicals, Catalysts, Sentiment &amp; OI</p>
         </div>
       </div>
 
@@ -36,8 +36,8 @@
 
       <div class="daily-task-controls">
         <div class="task-pill" id="dailyDatePill">
-          <span class="dot live-dot"></span>
-          <span id="taskDateText">Daily Task · Loading...</span>
+          <span class="dot live-dot" aria-hidden="true"></span>
+          <span id="taskDateText">Daily Task &middot; Loading...</span>
         </div>
         <div class="task-pill progress-pill">
           <span>Reviewed:</span>
@@ -45,10 +45,10 @@
         </div>
         <label class="live-toggle" title="Fetch real-time Yahoo Finance quotes & auto-sync every 60s">
           <input type="checkbox" id="liveFetchToggle" checked />
-          <span>Live Real-Time (60s)</span>
+          <span>Live (60s)</span>
         </label>
         <button class="btn-glass-primary" id="refreshBtn" type="button">
-          <span class="btn-icon">&#x21bb;</span>
+          <span class="btn-icon" aria-hidden="true">&#x21bb;</span>
           <span>Run Daily Refresh</span>
         </button>
         <a class="btn-glass-secondary hidden" id="adminLink" href="/admin">Admin</a>
@@ -71,7 +71,7 @@
       <article class="glass-panel kpi-card">
         <span class="kpi-label" id="kpi3Label">Avg Composite Sentiment</span>
         <div class="kpi-value" id="kpiAvgSent">--</div>
-        <span class="kpi-sub" id="kpi3Sub">0–100 Analyst + Flow Score</span>
+        <span class="kpi-sub" id="kpi3Sub">0&ndash;100 Analyst + Flow Score</span>
       </article>
       <article class="glass-panel kpi-card">
         <span class="kpi-label" id="kpi4Label">Aggregate Top-20 OI</span>
@@ -89,7 +89,9 @@
     <section class="glass-panel toolbar">
       <div class="toolbar-top">
         <div class="search-box">
-          <span class="search-icon">&#x1F50D;</span>
+          <span class="search-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          </span>
           <input
             type="search"
             id="searchInput"
@@ -102,7 +104,7 @@
           <select id="capFilterSelect" class="glass-select hidden" aria-label="Market cap tier filter">
             <option value="all">All Caps (S / M / L)</option>
             <option value="Small Cap">Small Cap (&lt;$2B)</option>
-            <option value="Mid Cap">Mid Cap ($2B–$10B)</option>
+            <option value="Mid Cap">Mid Cap ($2B&ndash;$10B)</option>
             <option value="Large Cap">Large Cap ($10B+)</option>
           </select>
 
@@ -171,9 +173,9 @@
           <button type="button" class="btn-icon-glass" id="modalReviewBtn" title="Mark reviewed in today's daily task">
             &#x2713; Review
           </button>
-          <button type="button" class="btn-icon-glass" id="prevStockBtn" title="Previous stock (Left Arrow)">&#x2190;</button>
-          <button type="button" class="btn-icon-glass" id="nextStockBtn" title="Next stock (Right Arrow)">&#x2192;</button>
-          <button type="button" class="btn-icon-glass close-btn" id="closeModalBtn" title="Close (Esc)">&#x2715;</button>
+          <button type="button" class="btn-icon-glass" id="prevStockBtn" aria-label="Previous stock" title="Previous stock (Left Arrow)">&#x2190;</button>
+          <button type="button" class="btn-icon-glass" id="nextStockBtn" aria-label="Next stock" title="Next stock (Right Arrow)">&#x2192;</button>
+          <button type="button" class="btn-icon-glass close-btn" id="closeModalBtn" aria-label="Close modal" title="Close (Esc)">&#x2715;</button>
         </div>
       </div>
 
@@ -184,7 +186,7 @@
             <div class="lc-title">
               <h3>Live Price Action</h3>
               <span class="lc-status loading" id="lcStatus" data-kind="loading">
-                <span class="lc-pulse"></span><span id="lcStatusText">Loading live data…</span>
+                <span class="lc-pulse" aria-hidden="true"></span><span id="lcStatusText">Loading live data&hellip;</span>
               </span>
             </div>
             <div class="lc-actions">
@@ -195,7 +197,7 @@
                 <button type="button" data-tf="1h">1H</button>
                 <button type="button" data-tf="1d">1D</button>
               </div>
-              <button type="button" class="lc-icon-btn" id="lcFitBtn" title="Jump to latest">&#x21E5;</button>
+              <button type="button" class="lc-icon-btn" id="lcFitBtn" aria-label="Jump to latest" title="Jump to latest">&#x21E5;</button>
             </div>
           </div>
 
@@ -222,26 +224,23 @@
             <label class="legend-chip c-ext" id="lcExtChip"><input type="checkbox" data-lc="ext" checked /> Pre / Post</label>
             <label class="legend-chip c-vol"><input type="checkbox" data-lc="volume" checked /> Volume</label>
           </div>
-          <p class="lc-footnote">Yahoo Finance data, refreshed every 10–15s while open. Shaded bars are pre-market and post-market.</p>
+          <p class="lc-footnote">Yahoo Finance data, refreshed every 10&ndash;15s while open. Shaded bars are pre-market and post-market.</p>
         </section>
 
         <!-- Primary 4-Column Stat Cards: EMAs, Support/Resistance, Sentiment, OI -->
         <div class="detail-grid-4">
-          <!-- EMA 10, 21, 50, 200 -->
           <section class="glass-subpanel">
             <h3>EMA Stack (10 / 21 / 50 / 200)</h3>
             <div class="ema-stack-badge" id="modalEmaStackLabel">--</div>
             <div class="kv-list" id="modalEmaList"></div>
           </section>
 
-          <!-- Support & Resistance -->
           <section class="glass-subpanel">
             <h3 id="modalSrTitle">Support &amp; Resistance</h3>
             <div class="sr-ladder-detail" id="modalSrLadder"></div>
             <div class="kv-list" id="modalSrList"></div>
           </section>
 
-          <!-- Sentiment & Analyst Consensus -->
           <section class="glass-subpanel">
             <h3 id="modalSentTitle">Sentiment &amp; Flow</h3>
             <div class="sentiment-meter-wrap">
@@ -256,7 +255,6 @@
             <div class="kv-list" id="modalSentList"></div>
           </section>
 
-          <!-- Open Interest (OI) / GEX or Previous Hold Levels -->
           <section class="glass-subpanel">
             <h3 id="modalOiTitle">Open Interest (OI) &amp; Options</h3>
             <div class="oi-split-bar" id="modalOiBar"></div>

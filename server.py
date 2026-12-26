@@ -11,6 +11,7 @@ Serves the Glassview static frontend from ./public and exposes JSON endpoints:
 
 from __future__ import annotations
 
+import json
 import mimetypes
 import os
 import sys
@@ -79,10 +80,15 @@ class GlassviewHandler(BaseHTTPRequestHandler):
             self._send_json(get_momentum_response(force_live=force_live))
             return
 
-        # Static file serving from ./public
+        # Static file serving from ./public (supports Vercel cleanUrls)
         rel = "index.html" if path in ("", "/") else path.lstrip("/")
-        target = (PUBLIC_DIR / rel).resolve()
-        if not str(target).startswith(str(PUBLIC_DIR.resolve())) or not target.is_file():
+        public_root = PUBLIC_DIR.resolve()
+        target = (public_root / rel).resolve()
+        if (not target.is_file()) and not Path(rel).suffix:
+            candidate = (public_root / f"{rel}.html").resolve()
+            if str(candidate).startswith(str(public_root)) and candidate.is_file():
+                target = candidate
+        if not str(target).startswith(str(public_root)) or not target.is_file():
             self.send_error(HTTPStatus.NOT_FOUND, "Not Found")
             return
 

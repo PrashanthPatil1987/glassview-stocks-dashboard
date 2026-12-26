@@ -17,16 +17,16 @@
   const css = `#tvPanel{margin:0 0 4px;padding:16px 24px 0;max-width:1480px;width:100%;box-sizing:border-box}#tvPanel[hidden]{display:none}
 #tvPanel .lcbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
 #tvPanel .lcbar b{font-size:13px;margin-right:4px}#tvPanel .sp{flex:1}
-#tvPanel .chip{border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.55);font-weight:600;color:inherit;border-radius:999px;padding:4px 11px;font:inherit;font-size:12px;cursor:pointer;user-select:none}
-#tvPanel .chip.on{background:#0d9488;color:#fff;border-color:transparent}
+#tvPanel .chip{border:1px solid rgba(15,23,42,.14);background:#fff;font-weight:600;color:#334155;border-radius:999px;padding:4px 11px;font:inherit;font-size:12px;cursor:pointer;user-select:none}
+#tvPanel .chip.on{background:#0f766e;color:#fff;border-color:#0f766e}
 #tvPanel .chip input{margin:0 5px 0 0;vertical-align:-1px}
-#tvPanel .sep{width:1px;height:18px;background:rgba(14,28,25,.15);margin:0 4px}
-#tvPanel .lcbox{position:relative;height:560px;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.6);box-shadow:0 10px 30px -18px rgba(15,40,36,.45)}
+#tvPanel .sep{width:1px;height:18px;background:rgba(15,23,42,.12);margin:0 4px}
+#tvPanel .lcbox{position:relative;height:560px;border-radius:14px;overflow:hidden;border:1px solid rgba(15,23,42,.09);background:#fbfcfc;box-shadow:0 1px 2px rgba(15,23,42,.04),0 10px 24px -16px rgba(15,23,42,.14)}
 #tvPanel .lcchart{position:absolute;inset:0}
-#tvPanel .lcohlc{position:absolute;left:12px;top:8px;z-index:3;font-size:12px;display:flex;gap:10px;flex-wrap:wrap;pointer-events:none;color:#33463f}
-#tvPanel .lcohlc .up{color:#0f8a5f}#tvPanel .lcohlc .down{color:#c8324d}
+#tvPanel .lcohlc{position:absolute;left:12px;top:8px;z-index:3;font-size:12px;display:flex;gap:10px;flex-wrap:wrap;pointer-events:none;color:#475569}
+#tvPanel .lcohlc .up{color:#047857}#tvPanel .lcohlc .down{color:#be123c}
 #tvPanel .lcstat{position:absolute;left:12px;top:28px;z-index:3;font-size:11px;opacity:.75;pointer-events:none}
-#tvPanel.fs{position:fixed;inset:0;z-index:1000;max-width:none;margin:0;padding:12px 16px;background:#e3ece9;color:#0e1c19;overflow:auto}
+#tvPanel.fs{position:fixed;inset:0;z-index:1000;max-width:none;margin:0;padding:12px 16px;background:#f2f5f5;color:#0f172a;overflow:auto}
 #tvPanel.fs .lcbox{height:calc(100vh - 130px)}
 body.lc-fs{overflow:hidden}
 #tvPanel .lcnote{font-size:11px;opacity:.6;margin-top:6px}

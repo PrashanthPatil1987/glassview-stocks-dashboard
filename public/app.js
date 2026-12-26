@@ -145,7 +145,14 @@ async function switchMode(nextMode) {
     document.getElementById("stocksContainer").innerHTML =
       `<div class="glass-panel empty-state">Loading ${escapeHtml(MODE_CONFIG[nextMode].title)}...</div>`;
   }
-  await fetchActiveMode();
+  try {
+    await fetchActiveMode(nextMode);
+  } catch (err) {
+    if (state.mode === nextMode) {
+      document.getElementById("stocksContainer").innerHTML =
+        `<div class="glass-panel empty-state">Unable to load ${escapeHtml(MODE_CONFIG[nextMode].title)}: ${escapeHtml(err.message)}.</div>`;
+    }
+  }
 }
 
 async function fetchActiveMode(mode = state.mode) {
@@ -1024,7 +1031,7 @@ function drawEmaChart(stock, hoverIdx) {
     const hy = yFor(ch.closes[hoverIdx]);
     ctx.save();
     ctx.setLineDash([3, 3]);
-    ctx.strokeStyle = "rgba(255,255,255,0.35)";
+    ctx.strokeStyle = "rgba(15,23,42,0.28)";
     ctx.beginPath();
     ctx.moveTo(hx, pad.top);
     ctx.lineTo(hx, pad.top + plotH);
@@ -1033,19 +1040,23 @@ function drawEmaChart(stock, hoverIdx) {
 
     ctx.beginPath();
     ctx.arc(hx, hy, 4.5, 0, Math.PI * 2);
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = "#ffffff";
     ctx.fill();
-    ctx.strokeStyle = "#38bdf8";
+    ctx.strokeStyle = "#0f766e";
     ctx.lineWidth = 2;
     ctx.stroke();
-
-    document.getElementById("chartHoverReadout").textContent =
-      `${ch.dates[hoverIdx]} · Close ${fmtPrice(ch.closes[hoverIdx])} · ` +
-      `EMA10 ${fmtPrice(ch.ema10[hoverIdx])} · EMA21 ${fmtPrice(ch.ema21[hoverIdx])} · ` +
-      `EMA50 ${fmtPrice(ch.ema50[hoverIdx])} · EMA200 ${fmtPrice(ch.ema200[hoverIdx])}`;
-  } else {
-    document.getElementById("chartHoverReadout").textContent =
-      "Hover chart to inspect daily close & EMA 10 / 21 / 50 / 200 levels";
+  }
+  const readoutEl = document.getElementById("chartHoverReadout");
+  if (readoutEl) {
+    if (hoverIdx !== null && hoverIdx >= 0 && hoverIdx < n) {
+      readoutEl.textContent =
+        `${ch.dates[hoverIdx]} · Close ${fmtPrice(ch.closes[hoverIdx])} · ` +
+        `EMA10 ${fmtPrice(ch.ema10[hoverIdx])} · EMA21 ${fmtPrice(ch.ema21[hoverIdx])} · ` +
+        `EMA50 ${fmtPrice(ch.ema50[hoverIdx])} · EMA200 ${fmtPrice(ch.ema200[hoverIdx])}`;
+    } else {
+      readoutEl.textContent =
+        "Hover chart to inspect daily close & EMA 10 / 21 / 50 / 200 levels";
+    }
   }
 }
 

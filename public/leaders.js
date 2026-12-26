@@ -17,7 +17,7 @@
 #lbView .tag{display:inline-block;font:600 11px Inter,sans-serif;padding:2px 8px;border-radius:999px;background:var(--panel-2);color:var(--muted)}
 #lbView .tag.lead{background:var(--up-bg);color:var(--up)}
 #lbView .tag.near{background:var(--warn-bg);color:var(--warn)}
-#lbView .tag.ext{background:rgba(124,92,255,.15);color:#a995ff}
+#lbView .tag.ext{background:rgba(29,78,216,.08);color:#1d4ed8}
 #lbView .rules{font-size:13px;color:var(--muted);line-height:1.6}
 #lbView .rules b{color:var(--text)}
 #lbView td a{color:inherit}`;

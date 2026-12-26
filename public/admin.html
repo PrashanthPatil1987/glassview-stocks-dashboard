@@ -3,15 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin — Glassview</title>
+  <title>Admin Console — Glassview</title>
   <link rel="stylesheet" href="/site.css" />
-  <style>.add-form.gex-form { grid-template-columns: 1fr auto auto; } @media (max-width: 900px) { .add-form.gex-form { grid-template-columns: 1fr; } }</style>
 </head>
 <body>
   <div class="aurora" aria-hidden="true"></div>
-  <nav class="nav">
+  <nav class="nav" aria-label="Admin navigation">
     <div class="wrap">
-      <a class="logo" href="/"><span class="logo-mark">GV</span> Glassview Admin</a>
+      <a class="logo" href="/"><span class="logo-mark" aria-hidden="true">GV</span><span>Glassview Admin</span></a>
       <div class="nav-links">
         <a href="/dashboard">Dashboard</a>
         <a href="/desk">Desk</a>
@@ -21,43 +20,49 @@
   </nav>
 
   <main class="wrap admin-wrap">
-    <h1 style="font-size:1.6rem;letter-spacing:-0.03em">Subscribers</h1>
-    <div class="stat-row">
-      <div class="glass stat"><small>Total</small><b id="sTotal">–</b></div>
-      <div class="glass stat"><small>Active</small><b id="sActive">–</b></div>
-      <div class="glass stat"><small>Pending</small><b id="sPending">–</b></div>
-      <div class="glass stat"><small>Canceled</small><b id="sCanceled">–</b></div>
-      <div class="glass stat"><small>Monthly revenue</small><b id="sMrr">–</b></div>
+    <div class="admin-header">
+      <div>
+        <h1>Subscribers &amp; Data Access</h1>
+        <p>Manage member status, monthly recurring revenue, and server-side GEX data configuration.</p>
+      </div>
     </div>
 
-    <div class="glass notice" id="notice" style="display:none"></div>
+    <div class="stat-row">
+      <div class="glass stat"><small>Total</small><b id="sTotal">&ndash;</b></div>
+      <div class="glass stat"><small>Active</small><b id="sActive">&ndash;</b></div>
+      <div class="glass stat"><small>Pending</small><b id="sPending">&ndash;</b></div>
+      <div class="glass stat"><small>Canceled</small><b id="sCanceled">&ndash;</b></div>
+      <div class="glass stat"><small>Monthly revenue</small><b id="sMrr">&ndash;</b></div>
+    </div>
+
+    <div class="glass notice" id="notice" style="display:none" role="status"></div>
 
     <form class="glass add-form gex-form" id="gexForm" novalidate>
       <div class="field" style="margin:0">
-        <label for="gexKey">GEX data key <span id="gexState" style="color:var(--muted);font-weight:500">checking…</span></label>
+        <label for="gexKey">GEX data key <span id="gexState" style="color:var(--muted);font-weight:500">checking&hellip;</span></label>
         <input class="input" id="gexKey" name="key" type="password" autocomplete="off" placeholder="Paste the API key for GEX Levels" />
       </div>
       <button class="btn btn-primary" type="submit">Save key</button>
-      <button class="btn" type="button" id="gexClear">Remove</button>
-      <p class="msg" style="grid-column: 1 / -1; margin:0">Used on the server only for GEX Levels, the GEX scanner, buy and sell zones and expected move. It is never shown in the browser.</p>
+      <button class="btn btn-danger" type="button" id="gexClear">Remove</button>
+      <p class="msg" style="grid-column: 1 / -1; margin:0; color:var(--muted); font-weight:400; font-size:0.8rem">Used server-side only for GEX Levels, GEX scanner, buy/sell zones, and expected move. Never exposed to the browser.</p>
     </form>
 
     <form class="glass add-form" id="addForm" novalidate>
-      <div class="field" style="margin:0"><label>Email</label><input class="input" name="email" type="email" required /></div>
-      <div class="field" style="margin:0"><label>Name</label><input class="input" name="name" type="text" /></div>
-      <div class="field" style="margin:0"><label>Plan</label>
-        <select class="input" name="plan"><option value="monthly">$29 / month</option><option value="yearly">$300 / year</option></select>
+      <div class="field" style="margin:0"><label for="addEmail">Email</label><input class="input" id="addEmail" name="email" type="email" placeholder="member@firm.com" required /></div>
+      <div class="field" style="margin:0"><label for="addName">Name</label><input class="input" id="addName" name="name" type="text" placeholder="Full name" /></div>
+      <div class="field" style="margin:0"><label for="addPlan">Plan</label>
+        <select class="input" id="addPlan" name="plan"><option value="monthly">$29 / month</option><option value="yearly">$300 / year</option></select>
       </div>
-      <div class="field" style="margin:0"><label>Temporary password</label><input class="input" name="password" type="text" minlength="8" required /></div>
-      <div class="field" style="margin:0"><label>Promo code</label><input class="input" name="promo" type="text" /></div>
+      <div class="field" style="margin:0"><label for="addPw">Temporary password</label><input class="input" id="addPw" name="password" type="text" minlength="8" placeholder="Min 8 chars" required /></div>
+      <div class="field" style="margin:0"><label for="addPromo">Promo code</label><input class="input mono" id="addPromo" name="promo" type="text" placeholder="Optional" /></div>
       <button class="btn btn-primary" type="submit">Add subscriber</button>
-      <p class="msg" style="grid-column: 1 / -1; margin:0"></p>
+      <p class="msg" style="grid-column: 1 / -1; margin:0" role="status" aria-live="polite"></p>
     </form>
 
-    <div class="glass table-card">
+    <div class="glass table-card" role="region" aria-label="Subscribers table" tabindex="0">
       <table>
-        <thead><tr><th>Subscriber</th><th>Plan</th><th>Promo</th><th>Status</th><th>Source</th><th>Joined</th><th></th></tr></thead>
-        <tbody id="rows"><tr><td colspan="7" style="color:var(--muted)">Loading…</td></tr></tbody>
+        <thead><tr><th>Subscriber</th><th>Plan</th><th>Promo</th><th>Status</th><th>Source</th><th>Joined</th><th>Actions</th></tr></thead>
+        <tbody id="rows"><tr><td colspan="7" style="color:var(--muted)">Loading&hellip;</td></tr></tbody>
       </table>
     </div>
   </main>
@@ -95,13 +100,13 @@
       data.users.forEach((u) => {
         const tr = document.createElement("tr");
         const who = document.createElement("td");
-        who.innerHTML = `<b>${esc(u.name || u.email)}</b><br><span style="color:var(--muted);font-size:.8rem">${esc(u.email)}</span>`;
+        who.innerHTML = `<b style="color:var(--ink)">${esc(u.name || u.email)}</b><br><span style="color:var(--muted);font-size:.8rem">${esc(u.email)}</span>`;
         tr.appendChild(who);
         tr.appendChild(td(u.plan === "yearly" ? "$300 / yr" : "$29 / mo"));
         tr.appendChild(td(u.promo || "—"));
-        const st = document.createElement("td");
-        st.innerHTML = `<span class="pill ${esc(u.status)}">${esc(u.status)}</span>`;
-        tr.appendChild(st);
+        const stCell = document.createElement("td");
+        stCell.innerHTML = `<span class="pill ${esc(u.status)}">${esc(u.status)}</span>`;
+        tr.appendChild(stCell);
         tr.appendChild(td(u.source || "signup"));
         tr.appendChild(td(u.created_at ? new Date(u.created_at * 1000).toLocaleDateString() : "—"));
         const act = document.createElement("td");
@@ -118,7 +123,7 @@
         };
         if (u.status !== "active") mk("Activate", () => GV.post("/api/admin", { action: "set_status", email: u.email, status: "active" }), "btn-primary");
         if (u.status === "active") mk("Deactivate", () => GV.post("/api/admin", { action: "set_status", email: u.email, status: "canceled" }));
-        mk("Remove", () => confirm(`Remove ${u.email}?`) ? GV.post("/api/admin", { action: "delete", email: u.email }) : Promise.resolve());
+        mk("Remove", () => confirm(`Remove ${u.email}?`) ? GV.post("/api/admin", { action: "delete", email: u.email }) : Promise.resolve(), "btn-danger");
         tr.appendChild(act);
         rows.appendChild(tr);
       });
@@ -128,7 +133,7 @@
       const el = document.getElementById("gexState");
       if (!g) { el.textContent = ""; return; }
       el.textContent = g.set ? `· saved, ending in ${g.last4 || "····"}${g.source === "env" ? " (from Vercel settings)" : ""}` : "· not set";
-      el.style.color = g.set ? "#6ee7b7" : "#fde68a";
+      el.style.color = g.set ? "var(--emerald)" : "var(--amber)";
     }
     GV.bindForm(document.getElementById("gexForm"), async (fd, msg) => {
       const r = await GV.post("/api/admin", { action: "set_gex_key", key: fd.get("key") });

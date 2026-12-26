@@ -8,27 +8,31 @@
 </head>
 <body>
   <div class="aurora" aria-hidden="true"></div>
-  <nav class="nav">
+  <nav class="nav" aria-label="Primary navigation">
     <div class="wrap">
-      <a class="logo" href="/"><span class="logo-mark">GV</span> Glassview</a>
-      <div class="nav-links"><a href="/#pricing">Pricing</a><a class="btn" href="/signup">Create account</a></div>
+      <a class="logo" href="/"><span class="logo-mark" aria-hidden="true">GV</span><span>Glassview</span></a>
+      <div class="nav-links">
+        <a href="/#pricing" class="hide-sm">Pricing</a>
+        <a class="btn" href="/signup">Create account</a>
+      </div>
     </div>
   </nav>
 
   <main class="auth">
     <form class="glass auth-card" id="loginForm" novalidate>
+      <div class="auth-eyebrow">Member Access</div>
       <h1 id="title">Welcome back</h1>
-      <p class="muted" id="subtitle">Log in to open your Glassview dashboard.</p>
+      <p class="muted" id="subtitle">Log in to open your Glassview dashboard and trading desk.</p>
       <div class="field">
         <label for="email">Email or admin username</label>
-        <input class="input" id="email" name="email" type="text" autocomplete="username" required />
+        <input class="input" id="email" name="email" type="text" autocomplete="username" placeholder="you@company.com" required />
       </div>
       <div class="field">
         <label for="password">Password</label>
-        <input class="input" id="password" name="password" type="password" autocomplete="current-password" required />
+        <input class="input" id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required />
       </div>
       <button class="btn btn-primary btn-block" type="submit">Log in</button>
-      <p class="msg"></p>
+      <p class="msg" role="status" aria-live="polite"></p>
       <p class="alt">New to Glassview? <a href="/signup">Choose a plan</a></p>
     </form>
   </main>

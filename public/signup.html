@@ -8,44 +8,48 @@
 </head>
 <body>
   <div class="aurora" aria-hidden="true"></div>
-  <nav class="nav">
+  <nav class="nav" aria-label="Primary navigation">
     <div class="wrap">
-      <a class="logo" href="/"><span class="logo-mark">GV</span> Glassview</a>
-      <div class="nav-links"><a href="/#features">Features</a><a class="btn" href="/login">Log in</a></div>
+      <a class="logo" href="/"><span class="logo-mark" aria-hidden="true">GV</span><span>Glassview</span></a>
+      <div class="nav-links">
+        <a href="/#features" class="hide-sm">Capabilities</a>
+        <a class="btn" href="/login">Log in</a>
+      </div>
     </div>
   </nav>
 
   <main class="auth">
     <form class="glass auth-card wide" id="signupForm" novalidate>
-      <h1>Join Glassview Pro</h1>
+      <div class="auth-eyebrow">Glassview Pro</div>
+      <h1>Create your account</h1>
       <p class="muted">Live charts, EMA Clouds, GEX Levels, daily newsletter, weekly picks and trade setups with entry and exit plans.</p>
 
       <div class="plan-pick" role="radiogroup" aria-label="Plan">
         <div class="plan-opt">
           <input type="radio" name="plan" id="pMonthly" value="monthly" />
-          <label for="pMonthly"><b>$29 / month</b><span>Billed monthly · cancel anytime</span></label>
+          <label for="pMonthly"><b>$29 / month</b><span>Billed monthly &middot; cancel anytime</span></label>
         </div>
         <div class="plan-opt">
           <input type="radio" name="plan" id="pYearly" value="yearly" checked />
-          <label for="pYearly"><b>$300 / year</b><span>Save $48 · best value</span></label>
+          <label for="pYearly"><b>$300 / year</b><span>Save $48 &middot; best value</span></label>
         </div>
       </div>
 
       <div class="field">
         <label for="name">Full name</label>
-        <input class="input" id="name" name="name" type="text" autocomplete="name" />
+        <input class="input" id="name" name="name" type="text" autocomplete="name" placeholder="Jordan Taylor" />
       </div>
       <div class="field">
         <label for="email">Email</label>
-        <input class="input" id="email" name="email" type="email" autocomplete="email" required />
+        <input class="input" id="email" name="email" type="email" autocomplete="email" placeholder="you@company.com" required />
       </div>
       <div class="field">
         <label for="password">Password</label>
-        <input class="input" id="password" name="password" type="password" autocomplete="new-password" minlength="8" required />
+        <input class="input" id="password" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required />
       </div>
       <div class="field">
         <label for="promo">Promo code <span style="color: var(--faint); font-weight: 500">(optional)</span></label>
-        <input class="input" id="promo" name="promo" type="text" autocomplete="off" style="text-transform: uppercase" />
+        <input class="input mono" id="promo" name="promo" type="text" autocomplete="off" placeholder="ENTER CODE" style="text-transform: uppercase" />
       </div>
 
       <label class="check">
@@ -55,7 +59,7 @@
       </label>
 
       <button class="btn btn-primary btn-block" type="submit" id="submitBtn">Create account</button>
-      <p class="msg" id="msg"></p>
+      <p class="msg" id="msg" role="status" aria-live="polite"></p>
       <p class="alt">Already a member? <a href="/login">Log in</a></p>
     </form>
   </main>
