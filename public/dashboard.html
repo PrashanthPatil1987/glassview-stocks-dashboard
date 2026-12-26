@@ -28,12 +28,15 @@
   <div class="app-shell">
     <!-- Top Navigation & Daily Task Bar -->
     <header class="glass-panel topbar">
-      <div class="brand">
-        <div class="brand-mark" id="brandMark">G20</div>
-        <div>
-          <h1 id="brandTitle">Glassview 20</h1>
-          <p class="subtitle" id="brandSubtitle">Daily Top 20 Equities &middot; Technicals, Catalysts, Sentiment &amp; OI</p>
+      <div class="topbar-head">
+        <div class="brand">
+          <div class="brand-mark" id="brandMark">G20</div>
+          <div class="brand-text">
+            <h1 id="brandTitle">Glassview 20</h1>
+            <p class="subtitle" id="brandSubtitle">Daily Top 20 Equities &middot; Technicals, Catalysts, Sentiment &amp; OI</p>
+          </div>
         </div>
+        <div class="topbar-theme" data-gv-theme-mount data-compact></div>
       </div>
 
       <div class="mode-tablist" role="tablist" aria-label="Dashboard Modes">
@@ -41,15 +44,14 @@
           Glassview 20
         </button>
         <button type="button" role="tab" id="tabMomentum" class="mode-tab" aria-selected="false" tabindex="-1" data-mode="momentum">
-          Momentum Stocks
+          Momentum<span class="hide-xs"> Stocks</span>
         </button>
         <button type="button" role="tab" id="tabMultiChart" class="mode-tab" aria-selected="false" tabindex="-1" data-quick-multichart="1">
-          Multi-Chart (6)
+          <span class="hide-xs">Multi-Chart (6)</span><span class="show-xs">6 Charts</span>
         </button>
       </div>
 
       <div class="daily-task-controls">
-        <div data-gv-theme-mount data-compact></div>
         <div class="task-pill" id="dailyDatePill">
           <span class="dot live-dot" aria-hidden="true"></span>
           <span id="taskDateText">Daily Task &middot; Loading...</span>

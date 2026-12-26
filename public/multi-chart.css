@@ -431,6 +431,59 @@
 }
 
 @media (max-width: 720px) {
+  .mc-toolbar {
+    padding: 10px 11px;
+    gap: 8px;
+  }
+  .mc-left,
+  .mc-right {
+    width: 100%;
+    gap: 6px;
+  }
+  .mc-add-form {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .mc-add-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+  }
+  .mc-seg {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .mc-seg::-webkit-scrollbar {
+    display: none;
+  }
+  .mc-tile-head {
+    flex-wrap: wrap;
+    padding: 7px 9px;
+    gap: 6px;
+  }
+  .mc-tile-id {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .mc-tile-controls {
+    margin-left: auto;
+  }
+  .mc-overlays {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    width: 100%;
+    padding-bottom: 2px;
+  }
+  .mc-overlays::-webkit-scrollbar {
+    display: none;
+  }
+  .mc-ov-chip {
+    flex-shrink: 0;
+  }
   .mc-grid.layout-2,
   .mc-grid.layout-4,
   .mc-grid.layout-6 {
@@ -439,6 +492,6 @@
   .mc-canvas-wrap,
   .mc-grid.layout-2 .mc-canvas-wrap,
   .mc-grid.layout-4 .mc-canvas-wrap {
-    height: 245px;
+    height: 240px;
   }
 }

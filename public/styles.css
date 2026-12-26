@@ -914,7 +914,7 @@ textarea {
   padding: 5px 10px;
   border-radius: 7px;
   border: 1px solid var(--glass-border-strong);
-  background: #ffffff;
+  background: var(--surface-solid);
   color: var(--text-secondary);
   font-size: 0.72rem;
   font-weight: 600;
@@ -1552,8 +1552,83 @@ textarea {
   display: none !important;
 }
 
+/* Responsive helpers & Desktop/Mobile Layout Polish */
+.topbar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.brand-text {
+  min-width: 0;
+}
+
+.topbar-theme {
+  flex-shrink: 0;
+}
+
+.show-xs {
+  display: none;
+}
+
+.app-shell,
+.topbar,
+.toolbar,
+.mode-tablist,
+.daily-task-controls,
+.stock-card,
+.kpi-card {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.topbar {
+  gap: 12px 16px;
+}
+
+.mode-tablist {
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.mode-tablist::-webkit-scrollbar {
+  display: none;
+}
+
+.view-toggle {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.view-toggle::-webkit-scrollbar {
+  display: none;
+}
+
+.view-btn {
+  white-space: nowrap;
+}
+
 /* Responsive */
-@media (max-width: 1120px) {
+@media (max-width: 1180px) {
+  .topbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .topbar-head {
+    width: 100%;
+  }
+  .mode-tablist {
+    width: fit-content;
+    max-width: 100%;
+  }
+  .daily-task-controls {
+    width: 100%;
+  }
   .kpi-grid,
   .detail-grid-4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1564,10 +1639,185 @@ textarea {
 }
 
 @media (max-width: 720px) {
-  .app-shell {
-    padding: 12px 12px 36px;
+  html,
+  body {
+    overflow-x: clip;
   }
-  .kpi-grid,
+  .app-shell {
+    padding: 10px 10px 36px;
+    gap: 10px;
+  }
+  .topbar {
+    padding: 12px;
+    gap: 10px;
+  }
+  .topbar-head {
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .brand {
+    gap: 9px;
+    min-width: 0;
+  }
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    font-size: 11.5px;
+    border-radius: 9px;
+  }
+  .brand h1 {
+    font-size: 1.02rem;
+  }
+  .subtitle {
+    font-size: 0.7rem;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .hide-xs {
+    display: none;
+  }
+  .show-xs {
+    display: inline;
+  }
+  .mode-tablist {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    gap: 2px;
+    padding: 3px;
+  }
+  .mode-tab {
+    width: 100%;
+    min-width: 0;
+    padding: 7px 6px;
+    font-size: 0.74rem;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .daily-task-controls {
+    gap: 6px;
+  }
+  .task-pill {
+    padding: 5px 9px;
+    font-size: 0.71rem;
+    white-space: normal;
+    line-height: 1.25;
+  }
+  .daily-task-controls #dailyDatePill {
+    flex: 1 1 100%;
+  }
+  .live-toggle {
+    padding: 5px 9px;
+    font-size: 0.71rem;
+  }
+  .btn-glass-primary {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 7px 12px;
+    font-size: 0.76rem;
+  }
+  .btn-glass-secondary {
+    padding: 6px 10px;
+    font-size: 0.75rem;
+  }
+  #gvApps {
+    padding: 4px 6px;
+    font-size: 0.71rem;
+    -webkit-overflow-scrolling: touch;
+  }
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .kpi-card {
+    padding: 12px 13px;
+  }
+  .kpi-label {
+    font-size: 0.64rem;
+  }
+  .kpi-value {
+    font-size: 1.28rem;
+  }
+  .kpi-sub {
+    font-size: 0.68rem;
+  }
+  .daily-brief-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+    padding: 11px 13px;
+  }
+  .daily-brief-bar p {
+    font-size: 0.8rem;
+  }
+  .toolbar {
+    padding: 11px 12px;
+    gap: 9px;
+  }
+  .search-box {
+    max-width: none;
+    flex: 1 1 100%;
+  }
+  .toolbar-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .toolbar-actions .glass-select {
+    width: 100%;
+    min-width: 0;
+    font-size: 0.74rem;
+    padding: 7px 22px 7px 8px;
+    text-overflow: ellipsis;
+  }
+  .toolbar-actions #capFilterSelect {
+    grid-column: 1 / -1;
+  }
+  .view-toggle {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+  }
+  .view-btn {
+    padding: 6px 6px;
+    font-size: 0.72rem;
+    text-align: center;
+  }
+  .sector-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .sector-pills::-webkit-scrollbar {
+    display: none;
+  }
+  .sector-pill {
+    flex-shrink: 0;
+    padding: 5px 10px;
+    font-size: 0.72rem;
+  }
+  .stocks-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .stock-card {
+    padding: 13px 14px;
+  }
+  .company-sub {
+    max-width: 170px;
+  }
+  .card-footer {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
   .detail-grid-4,
   .detail-grid-2 {
     grid-template-columns: 1fr;
@@ -1575,16 +1825,16 @@ textarea {
   .extra-stats-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .stocks-grid {
-    grid-template-columns: 1fr;
+  .modal-backdrop {
+    padding: 6px;
   }
-  .daily-brief-bar {
-    flex-direction: column;
-    align-items: flex-start;
+  .modal-header {
+    padding: 12px 14px;
+    flex-wrap: wrap;
     gap: 8px;
   }
-  .modal-backdrop {
-    padding: 8px;
+  .modal-body {
+    padding: 12px 14px;
   }
   .modal-price-group {
     margin-left: 0;

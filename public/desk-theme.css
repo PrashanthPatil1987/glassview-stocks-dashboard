@@ -820,6 +820,18 @@ dialog input { width: 100%; margin: 12px 0; background: #fbfcfc; border: 1px sol
   .menu { display: inline-block; }
   .clock { display: none; }
   .g2, .g3, .g4 { grid-template-columns: 1fr; }
-  .view { padding: 16px; }
-  .top { padding: 10px 14px; }
+  .view { padding: 14px; }
+  .top {
+    padding: 10px 12px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .search {
+    min-width: 0;
+    flex: 1 1 140px;
+  }
+  .top-right {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
 }
