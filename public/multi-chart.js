@@ -200,13 +200,15 @@
     const flip = L ? L.HVL : null;
     const ok = (v) => v > 0 && (L || nearLevel(v, px));
     const out = [];
-    if (ok(cw)) out.push({ price: cw, label: "Call Wall", tag: "CW", color: P.callWall, style: "solid", width: 1.6, zone: 0.0012, axis: true, pin: true });
-    if (ok(flip)) out.push({ price: flip, label: "GEX Flip", tag: "FLIP", color: P.flip, style: "dashed", width: 1.6, axis: true, pin: true });
-    if (ok(pw)) out.push({ price: pw, label: "Put Wall", tag: "PW", color: P.putWall, style: "solid", width: 1.6, zone: 0.0012, axis: true, pin: true });
+    // Walls first so they win when tags would overlap; then every other GEX strike, like the Desk chart.
+    if (ok(cw)) out.push({ price: cw, title: "Call Wall", color: P.callWall, style: "solid", width: 1.8, zone: 0.0012, axis: true, pin: true });
+    if (ok(flip)) out.push({ price: flip, title: "GEX Flip", color: P.flip, style: "dashed", width: 1.6, axis: true, pin: true });
+    if (ok(pw)) out.push({ price: pw, title: "Put Wall", color: P.putWall, style: "solid", width: 1.8, zone: 0.0012, axis: true, pin: true });
     if (L) {
       Object.keys(L)
-        .filter((k) => /^[CP][2-3]$/.test(k) && L[k] > 0)
-        .forEach((k) => out.push({ price: L[k], label: k[0] === "C" ? `Call ${k[1]}` : `Put ${k[1]}`, tag: k, color: k[0] === "C" ? P.callWall : P.putWall, style: "dotted", alpha: 0.5 }));
+        .filter((k) => /^[CP][2-9]$/.test(k) && L[k] > 0)
+        .sort()
+        .forEach((k) => out.push({ price: L[k], title: `GEX ${k}`, color: k[0] === "C" ? P.callWall : P.putWall, style: "solid", width: 1, alpha: 0.45, axis: true }));
     }
     return { specs: out, cw: ok(cw) ? cw : null, pw: ok(pw) ? pw : null, flip: ok(flip) ? flip : null, live: !!L };
   }

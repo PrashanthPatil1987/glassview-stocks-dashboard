@@ -20,7 +20,7 @@
       const d = Math.floor(b.time / 86400);
       if (d !== day) { day = d; pv = 0; vol = 0; }
       if (b.volume > 0) { pv += ((b.high + b.low + b.close) / 3) * b.volume; vol += b.volume; }
-      return vol > 0 && !b.ext ? pv / vol : null;
+      return vol > 0 && !b.ext && b.volume > 0 ? pv / vol : null;
     });
   }
 

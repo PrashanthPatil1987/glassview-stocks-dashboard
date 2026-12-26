@@ -491,7 +491,7 @@
           pv += ((b.high + b.low + b.close) / 3) * b.volume;
           vol += b.volume;
         }
-        if (b.ext) { started = false; continue; } // VWAP is drawn for the regular session only
+        if (b.ext || !(b.volume > 0)) { started = false; continue; } // VWAP is drawn for the regular session only
         if (i < startIdx || vol <= 0) continue;
         const x = xFor(i), y = yFor(pv / vol);
         if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
@@ -545,7 +545,7 @@
           placedPillYs.push(by);
           pendingPills.push({ by, color: lv.color || P.callWall, text: compact && lv.tag ? lv.tag : `${lv.label} ${priceFormatter(lv.price)}` });
         }
-        levelLabels.push({ y, color: lv.color || P.callWall, price: lv.price, axis: !!lv.axis });
+        levelLabels.push({ y, color: lv.color || P.callWall, price: lv.price, axis: !!lv.axis, title: lv.title || "" });
       });
     }
 
@@ -664,9 +664,30 @@
 
     // Level price tags on the right axis (call wall, flip, put wall), under the last-price pill
     const pillH = compact ? 14 : 16;
-    levelLabels.forEach((lb) => {
-      if (!lb.axis || Math.abs(lb.y - lastY) < pillH) return;
+    const placedTags = [];
+    levelLabels
+      .filter((lb) => lb.axis)
+      .sort((a, b) => (b.title === "Call Wall" || b.title === "Put Wall" || b.title === "GEX Flip" ? 1 : 0) - (a.title === "Call Wall" || a.title === "Put Wall" || a.title === "GEX Flip" ? 1 : 0))
+      .forEach((lb) => {
+      if (Math.abs(lb.y - lastY) < pillH) return;
       const ty = Math.max(pad.top + pillH / 2, Math.min(pad.top + plotH - pillH / 2, lb.y));
+      if (placedTags.some((y) => Math.abs(y - ty) < pillH - 1)) return;
+      placedTags.push(ty);
+      if (lb.title) {
+        // Name tag just left of the price axis, like TradingView price lines
+        ctx.font = `600 ${compact ? 8.5 : 9.5}px "Inter", system-ui, sans-serif`;
+        const tw = ctx.measureText(lb.title).width + 8;
+        ctx.fillStyle = lb.color;
+        ctx.beginPath();
+        ctx.roundRect
+          ? ctx.roundRect(pad.left + plotW - tw - 1, ty - pillH / 2, tw, pillH, 2)
+          : ctx.rect(pad.left + plotW - tw - 1, ty - pillH / 2, tw, pillH);
+        ctx.fill();
+        ctx.fillStyle = P.theme === "ivory" ? "#ffffff" : "#04121c";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(lb.title, pad.left + plotW - tw / 2 - 1, ty + 0.5);
+      }
       ctx.fillStyle = lb.color;
       ctx.beginPath();
       ctx.roundRect
@@ -678,7 +699,7 @@
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(priceFormatter(lb.price), pad.left + plotW + (pad.right - 2) / 2, ty + 0.5);
-    });
+      });
 
     // Last price pill on right axis
     const py = Math.max(pad.top + pillH / 2, Math.min(pad.top + plotH - pillH / 2, lastY));
