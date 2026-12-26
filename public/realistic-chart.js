@@ -289,6 +289,7 @@
       hoverIdx = null,
       watermark = null,
       priceFormatter = fmtPrice,
+      view = null, // { count, offset }: bars shown and bars hidden on the right (zoom and pan)
     } = opts;
 
     const rect = canvas.getBoundingClientRect();
@@ -329,9 +330,11 @@
     const e200 = computeEMA(closes, Math.min(200, Math.max(20, bars.length - 5)));
 
     // Keep last visible bars proportional to width so candles look crisp and legible
-    const visCount = compact ? Math.min(bars.length, 82) : Math.min(bars.length, Math.max(70, Math.floor(plotW / 5.4)));
-    const startIdx = Math.max(0, bars.length - visCount);
-    const endIdx = bars.length - 1;
+    const defCount = compact ? Math.min(bars.length, 82) : Math.min(bars.length, Math.max(70, Math.floor(plotW / 5.4)));
+    const visCount = view && view.count ? Math.max(12, Math.min(bars.length, Math.round(view.count))) : defCount;
+    const offset = view && view.offset ? Math.max(0, Math.min(bars.length - visCount, Math.round(view.offset))) : 0;
+    const endIdx = bars.length - 1 - offset;
+    const startIdx = Math.max(0, endIdx - visCount + 1);
     const shownCount = endIdx - startIdx + 1;
 
     // Price range across visible bars + close-by levels
@@ -351,7 +354,9 @@
     const rawSpan = Math.max(0.01, maxP - minP);
     if (show.levels && levels.length) {
       levels.forEach((lv) => {
-        if (lv.price != null && isFinite(lv.price) && lv.price > minP - rawSpan * 0.35 && lv.price < maxP + rawSpan * 0.35) {
+        const lastClose = bars[endIdx].close;
+        const pinned = lv.pin && Math.abs(lv.price - lastClose) / lastClose < 0.015;
+        if (lv.price != null && isFinite(lv.price) && (pinned || (lv.price > minP - rawSpan * 0.35 && lv.price < maxP + rawSpan * 0.35))) {
           if (lv.price < minP) minP = lv.price;
           if (lv.price > maxP) maxP = lv.price;
         }
@@ -468,6 +473,33 @@
     if (show.ema21) drawEMA(e21, P.ema21, compact ? 1.0 : 1.25);
     if (show.ema10 && !compact) drawEMA(e10, P.ema10, 1.1);
 
+    // Session VWAP (resets each trading day; only bars with volume count, so pre/post-market is skipped)
+    if (show.vwap && bars.length > 1 && bars[1].time - bars[0].time < 86400) {
+      const vwColor = P.vwap || (P.theme === "ivory" ? "#c026d3" : "#e879f9");
+      let day = null, pv = 0, vol = 0, started = false;
+      ctx.save();
+      ctx.strokeStyle = vwColor;
+      ctx.lineWidth = compact ? 1.2 : 1.6;
+      ctx.beginPath();
+      for (let i = 0; i <= endIdx; i++) {
+        const b = bars[i];
+        const d = Math.floor((b.time || 0) / 86400);
+        if (d !== day) {
+          day = d; pv = 0; vol = 0; started = false;
+        }
+        if (b.volume > 0 && !b.ext) {
+          pv += ((b.high + b.low + b.close) / 3) * b.volume;
+          vol += b.volume;
+        }
+        if (b.ext) { started = false; continue; } // VWAP is drawn for the regular session only
+        if (i < startIdx || vol <= 0) continue;
+        const x = xFor(i), y = yFor(pv / vol);
+        if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
     // Key S/R and GEX horizontal level lines (drawn beneath candles; pills drawn on top after candles)
     const levelLabels = [];
     const pendingPills = [];
@@ -477,6 +509,15 @@
         if (lv.price == null || !isFinite(lv.price)) return;
         const y = yFor(lv.price);
         if (y < pad.top + 2 || y > pad.top + plotH - 2) return;
+        if (lv.zone) {
+          // Soft band around a GEX wall: walls are zones, not exact prices.
+          const zh = Math.max(4, Math.abs(yFor(lv.price * (1 + lv.zone)) - y));
+          ctx.save();
+          ctx.fillStyle = lv.color || P.callWall;
+          ctx.globalAlpha = P.theme === "ivory" ? 0.07 : 0.11;
+          ctx.fillRect(pad.left, y - zh, plotW, zh * 2);
+          ctx.restore();
+        }
         ctx.save();
         if (lv.style === "dashed") ctx.setLineDash([5, 4]);
         else if (lv.style === "dotted") ctx.setLineDash([2, 3]);
@@ -489,21 +530,22 @@
         ctx.stroke();
         ctx.restore();
 
-        if (!compact && lv.label) {
+        if (lv.label) {
           let by = Math.max(pad.top + 2, Math.min(pad.top + plotH - 16, y - 16));
-          const collides = placedPillYs.some((py) => Math.abs(py - by) < 22);
+          const gap = compact ? 15 : 22;
+          const collides = placedPillYs.some((py) => Math.abs(py - by) < gap);
           if (collides) {
             const altBelow = Math.min(pad.top + plotH - 16, y + 4);
-            if (!placedPillYs.some((py) => Math.abs(py - altBelow) < 22)) {
+            if (!placedPillYs.some((py) => Math.abs(py - altBelow) < gap)) {
               by = altBelow;
             } else {
               return;
             }
           }
           placedPillYs.push(by);
-          pendingPills.push({ by, color: lv.color || P.callWall, text: `${lv.label} ${priceFormatter(lv.price)}` });
+          pendingPills.push({ by, color: lv.color || P.callWall, text: compact && lv.tag ? lv.tag : `${lv.label} ${priceFormatter(lv.price)}` });
         }
-        levelLabels.push({ y, color: lv.color || P.callWall, price: lv.price });
+        levelLabels.push({ y, color: lv.color || P.callWall, price: lv.price, axis: !!lv.axis });
       });
     }
 
@@ -620,8 +662,25 @@
       ctx.fillText(priceFormatter(val), pad.left + plotW + 6, y);
     }
 
-    // Last price pill on right axis
+    // Level price tags on the right axis (call wall, flip, put wall), under the last-price pill
     const pillH = compact ? 14 : 16;
+    levelLabels.forEach((lb) => {
+      if (!lb.axis || Math.abs(lb.y - lastY) < pillH) return;
+      const ty = Math.max(pad.top + pillH / 2, Math.min(pad.top + plotH - pillH / 2, lb.y));
+      ctx.fillStyle = lb.color;
+      ctx.beginPath();
+      ctx.roundRect
+        ? ctx.roundRect(pad.left + plotW + 1, ty - pillH / 2, pad.right - 3, pillH, 3)
+        : ctx.rect(pad.left + plotW + 1, ty - pillH / 2, pad.right - 3, pillH);
+      ctx.fill();
+      ctx.fillStyle = P.theme === "ivory" ? "#ffffff" : "#04121c";
+      ctx.font = `600 ${compact ? 9 : 10}px "JetBrains Mono", ui-monospace, monospace`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(priceFormatter(lb.price), pad.left + plotW + (pad.right - 2) / 2, ty + 0.5);
+    });
+
+    // Last price pill on right axis
     const py = Math.max(pad.top + pillH / 2, Math.min(pad.top + plotH - pillH / 2, lastY));
     ctx.fillStyle = lastColor;
     ctx.beginPath();
@@ -663,6 +722,10 @@
     return {
       startIdx,
       endIdx,
+      defCount,
+      visCount,
+      offset,
+      total: bars.length,
       barStep,
       padLeft: pad.left,
       plotW,

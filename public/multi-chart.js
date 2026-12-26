@@ -33,7 +33,7 @@
           tf: ["1m", "5m", "10m", "15m", "1h", "1d"].includes(parsed.tf) ? parsed.tf : "5m",
           perTf: parsed.perTf || {},
           show: Object.assign(
-            { cloud512: true, cloud3450: true, ema21: true, ema50: true, ema10: false, ema200: false, levels: true, ext: true, volume: true },
+            { cloud512: true, cloud3450: true, ema21: true, ema50: true, ema10: false, ema200: false, vwap: true, levels: true, ext: true, volume: true },
             parsed.show || {}
           ),
         };
@@ -44,7 +44,7 @@
       layout: 6,
       tf: "5m",
       perTf: {},
-      show: { cloud512: true, cloud3450: true, ema21: true, ema50: true, ema10: false, ema200: false, levels: true, ext: true, volume: true },
+      show: { cloud512: true, cloud3450: true, ema21: true, ema50: true, ema10: false, ema200: false, vwap: true, levels: true, ext: true, volume: true },
     };
   }
 
@@ -55,8 +55,10 @@
   const mcState = Object.assign(loadCfg(), {
     container: null,
     barsCache: new Map(), // `${sym}:${tf}` -> { bars, isLive, fetchedAt }
+    gex: new Map(), // sym -> { levels: {HVL, C1, P1, ...}, expiry } | null while loading / unavailable
     hitMetas: new Map(),
     hoverIdx: new Map(),
+    view: new Map(), // sym -> { count, offset } after zoom / pan; missing = default fit
     maximized: null,
     autofit: false,
     toastTimer: null,
@@ -172,25 +174,41 @@
     return v > 0 && (!(px > 0) || Math.abs(v - px) / px <= 0.06);
   }
 
-  function liveLevels(q, px) {
-    const pick = (v) => (nearLevel(v, px) ? v : null);
-    return {
-      levels: {
-        s1: pick(q.levels?.s1) && !(px > 0 && q.levels.s1 > px * 1.005) ? q.levels.s1 : null,
-        r1: pick(q.levels?.r1) && !(px > 0 && q.levels.r1 < px * 0.995) ? q.levels.r1 : null,
-      },
-      oi: { call_wall: pick(q.oi?.call_wall), put_wall: pick(q.oi?.put_wall), max_pain: pick(q.oi?.max_pain) },
-    };
+  // Live GEX Levels (same source as the Desk chart). Cached for the session; indexes like ^VIX have none.
+  function fetchGex(sym) {
+    if (mcState.gex.has(sym) || /^\^/.test(sym)) return;
+    mcState.gex.set(sym, null);
+    fetch(`/api/desk?cmd=gex&ticker=${encodeURIComponent(sym)}`, { credentials: "same-origin" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        const d = j && j.data;
+        if (d && d.levels && (d.levels.C1 || d.levels.P1 || d.levels.HVL)) {
+          mcState.gex.set(sym, { levels: d.levels, expiry: d.expiry || "" });
+          if (mcState.active) paintTile(sym);
+        }
+      })
+      .catch(() => {});
   }
 
-  function levelSpecs(q) {
+  // Call Wall / GEX Flip / Put Wall in one format: a soft zone, a labelled line and a price tag on the axis.
+  function gexSpecs(sym, q, px) {
     const P = window.GVChart.getPalette();
+    const g = mcState.gex.get(sym);
+    const L = g && g.levels;
+    const cw = L ? L.C1 : q.oi?.call_wall;
+    const pw = L ? L.P1 : q.oi?.put_wall;
+    const flip = L ? L.HVL : null;
+    const ok = (v) => v > 0 && (L || nearLevel(v, px));
     const out = [];
-    if (q.levels?.r1) out.push({ price: q.levels.r1, label: "R1", color: P.rLine, style: "dashed" });
-    if (q.oi?.call_wall) out.push({ price: q.oi.call_wall, label: "CW", color: P.callWall, style: "solid" });
-    if (q.oi?.max_pain) out.push({ price: q.oi.max_pain, label: "MP", color: P.flip, style: "dotted" });
-    if (q.levels?.s1) out.push({ price: q.levels.s1, label: "S1", color: P.sLine, style: "dashed" });
-    return out;
+    if (ok(cw)) out.push({ price: cw, label: "Call Wall", tag: "CW", color: P.callWall, style: "solid", width: 1.6, zone: 0.0012, axis: true, pin: true });
+    if (ok(flip)) out.push({ price: flip, label: "GEX Flip", tag: "FLIP", color: P.flip, style: "dashed", width: 1.6, axis: true, pin: true });
+    if (ok(pw)) out.push({ price: pw, label: "Put Wall", tag: "PW", color: P.putWall, style: "solid", width: 1.6, zone: 0.0012, axis: true, pin: true });
+    if (L) {
+      Object.keys(L)
+        .filter((k) => /^[CP][2-3]$/.test(k) && L[k] > 0)
+        .forEach((k) => out.push({ price: L[k], label: k[0] === "C" ? `Call ${k[1]}` : `Put ${k[1]}`, tag: k, color: k[0] === "C" ? P.callWall : P.putWall, style: "dotted", alpha: 0.5 }));
+    }
+    return { specs: out, cw: ok(cw) ? cw : null, pw: ok(pw) ? pw : null, flip: ok(flip) ? flip : null, live: !!L };
   }
 
   function paintTile(sym) {
@@ -223,26 +241,30 @@
     }
 
     const lastPx = entry.price ?? entry.bars[entry.bars.length - 1]?.close ?? q.price;
-    const lv = liveLevels(q, lastPx);
+    const gx = gexSpecs(sym, q, lastPx);
     const foot = tile.querySelector(".mc-tile-foot");
     if (foot) {
       const f = (v) => (v ? "$" + Number(v).toFixed(2) : "--");
       foot.innerHTML =
-        `<span class="s">S1 ${f(lv.levels.s1)}</span>` +
-        `<span>${lv.oi.max_pain ? "MP " + f(lv.oi.max_pain) : tf.toUpperCase()}</span>` +
-        `<span class="r">R1 ${f(lv.levels.r1)}</span>`;
+        `<span class="pw" title="Put Wall: biggest put gamma, acts as support">Put Wall ${f(gx.pw)}</span>` +
+        `<span class="fl" title="GEX Flip: above it dealers dampen moves, below it they amplify them">Flip ${f(gx.flip)}</span>` +
+        `<span class="cw" title="Call Wall: biggest call gamma, acts as resistance">Call Wall ${f(gx.cw)}</span>`;
+      foot.title = gx.live ? "Live GEX Levels" : "GEX Levels from the daily snapshot";
     }
 
     const meta = window.GVChart.renderCandles(canvas, {
       symbol: sym,
       bars: entry.bars,
-      levels: levelSpecs(lv),
+      levels: gx.specs,
       show: mcState.show,
       compact: !isMax && mcState.layout >= 6,
       hoverIdx,
+      view: mcState.view.get(sym) || null,
       watermark: sym,
     });
     if (meta) mcState.hitMetas.set(sym, meta);
+    const resetBtn = tile.querySelector("[data-mc-reset]");
+    if (resetBtn) resetBtn.hidden = !mcState.view.has(sym);
 
     // Update OHLC readout bar
     const barEl = tile.querySelector(".mc-ohlc-bar");
@@ -332,6 +354,32 @@
       head.addEventListener("pointerup", end);
       head.addEventListener("pointercancel", end);
     });
+  }
+
+  // Zoom a tile by factor k (<1 zooms in), keeping the bar under the cursor (or the right edge) in place.
+  function zoomTile(sym, k, clientX) {
+    const meta = mcState.hitMetas.get(sym);
+    if (!meta) return;
+    const count = Math.max(12, Math.min(meta.total, Math.round(meta.visCount * k)));
+    if (count === meta.visCount) return;
+    let offset = meta.offset;
+    if (clientX != null) {
+      const at = meta.idxFromClientX(clientX);
+      if (at != null) {
+        const frac = (meta.endIdx - at) / Math.max(1, meta.visCount);
+        const anchorFromRight = meta.total - 1 - at;
+        offset = Math.round(anchorFromRight - frac * count);
+      }
+    }
+    offset = Math.max(0, Math.min(meta.total - count, offset));
+    mcState.view.set(sym, { count, offset });
+    paintTile(sym);
+  }
+
+  function resetTile(sym) {
+    if (!mcState.view.has(sym)) return;
+    mcState.view.delete(sym);
+    paintTile(sym);
   }
 
   function renderAllTiles() {
@@ -438,7 +486,8 @@
               ["ema50", "EMA 50"],
               ["ema10", "EMA 10"],
               ["ema200", "EMA 200"],
-              ["levels", "S/R & GEX"],
+              ["vwap", "VWAP"],
+              ["levels", "GEX Levels"],
               ["volume", "Volume"],
               ["ext", "Pre/Post"],
             ]
@@ -473,6 +522,9 @@
                         <select class="mc-tf-sel" data-mc-tile-tf="${sym}" aria-label="${sym} timeframe">
                           ${["1m", "5m", "10m", "15m", "1h", "1d"].map((t) => `<option value="${t}" ${t === tf ? "selected" : ""}>${t === "1h" ? "1H" : t === "1d" ? "1D" : t}</option>`).join("")}
                         </select>
+                        <button type="button" class="mc-icon-btn" data-mc-zoom="${sym}:in" title="Zoom in (or scroll on the chart)" aria-label="Zoom in ${sym}">+</button>
+                        <button type="button" class="mc-icon-btn" data-mc-zoom="${sym}:out" title="Zoom out" aria-label="Zoom out ${sym}">&minus;</button>
+                        <button type="button" class="mc-icon-btn" data-mc-reset="${sym}" title="Reset to fit (or double-click the chart)" aria-label="Reset ${sym} zoom" hidden>&#x27F2;</button>
                         <button type="button" class="mc-icon-btn" data-mc-detail="${sym}" title="Open deep dive modal" aria-label="Deep dive ${sym}">&#x2197;</button>
                         <button type="button" class="mc-icon-btn" data-mc-max="${sym}" title="${isMax ? "Restore grid" : "Maximize chart"}" aria-label="Maximize ${sym}">${isMax ? "&#x2750;" : "&#x26F6;"}</button>
                         <button type="button" class="mc-icon-btn danger" data-mc-remove="${sym}" title="Remove ${sym}" aria-label="Remove ${sym}">&#x2715;</button>
@@ -481,9 +533,9 @@
                     <div class="mc-ohlc-bar"></div>
                     <div class="mc-canvas-wrap"><canvas data-mc-canvas="${sym}"></canvas></div>
                     <div class="mc-tile-foot">
-                      <span class="s">S1 ${q.levels?.s1 ? "$" + Number(q.levels.s1).toFixed(2) : "--"}</span>
-                      <span>${q.oi?.max_pain ? "MP $" + Number(q.oi.max_pain).toFixed(2) : tf.toUpperCase()}</span>
-                      <span class="r">R1 ${q.levels?.r1 ? "$" + Number(q.levels.r1).toFixed(2) : "--"}</span>
+                      <span class="pw">Put Wall --</span>
+                      <span class="fl">Flip --</span>
+                      <span class="cw">Call Wall --</span>
                     </div>
                   </article>`;
                 })
@@ -516,6 +568,7 @@
       btn.addEventListener("click", () => {
         mcState.tf = btn.dataset.mcTf;
         mcState.perTf = {};
+        mcState.view.clear();
         saveCfg();
         render(container);
       });
@@ -560,6 +613,7 @@
       sel.addEventListener("change", () => {
         const sym = sel.dataset.mcTileTf;
         mcState.perTf[sym] = sel.value;
+        mcState.view.delete(sym);
         saveCfg();
         paintTile(sym);
         tryFetchLiveBars(sym, sel.value);
@@ -591,30 +645,91 @@
       });
     });
 
-    // Hover crosshair per canvas
+    container.querySelectorAll("[data-mc-zoom]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const [sym, dir] = btn.dataset.mcZoom.split(":");
+        zoomTile(sym, dir === "in" ? 1 / 1.35 : 1.35, null);
+      });
+    });
+    container.querySelectorAll("[data-mc-reset]").forEach((btn) => {
+      btn.addEventListener("click", () => resetTile(btn.dataset.mcReset));
+    });
+
+    // Chart interaction per canvas: hover crosshair, wheel / pinch zoom, drag to pan, double-click to reset
     container.querySelectorAll("canvas[data-mc-canvas]").forEach((canvas) => {
       const sym = canvas.dataset.mcCanvas;
-      canvas.addEventListener("mousemove", (e) => {
+      let pan = null;
+      canvas.style.touchAction = "none";
+      canvas.style.cursor = "crosshair";
+      canvas.addEventListener("pointermove", (e) => {
         const meta = mcState.hitMetas.get(sym);
         if (!meta) return;
+        if (pan && e.pointerId === pan.id) {
+          const shift = Math.round((e.clientX - pan.x) / Math.max(1, meta.barStep));
+          const offset = Math.max(0, Math.min(meta.total - meta.visCount, pan.offset + shift));
+          if (offset !== meta.offset || !mcState.view.has(sym)) {
+            mcState.view.set(sym, { count: meta.visCount, offset });
+            mcState.hoverIdx.delete(sym);
+            paintTile(sym);
+          }
+          return;
+        }
         const idx = meta.idxFromClientX(e.clientX);
         if (idx !== mcState.hoverIdx.get(sym)) {
           mcState.hoverIdx.set(sym, idx);
           paintTile(sym);
         }
       });
-      canvas.addEventListener("mouseleave", () => {
-        if (mcState.hoverIdx.has(sym)) {
+      canvas.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0) return;
+        const meta = mcState.hitMetas.get(sym);
+        if (!meta) return;
+        pan = { id: e.pointerId, x: e.clientX, offset: meta.offset };
+        canvas.setPointerCapture(e.pointerId);
+        canvas.style.cursor = "grabbing";
+      });
+      const endPan = (e) => {
+        if (pan && e.pointerId === pan.id) {
+          pan = null;
+          canvas.style.cursor = "crosshair";
+        }
+      };
+      canvas.addEventListener("pointerup", endPan);
+      canvas.addEventListener("pointercancel", endPan);
+      canvas.addEventListener("pointerleave", () => {
+        if (!pan && mcState.hoverIdx.has(sym)) {
           mcState.hoverIdx.delete(sym);
           paintTile(sym);
         }
       });
+      canvas.addEventListener(
+        "wheel",
+        (e) => {
+          e.preventDefault();
+          if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && !e.ctrlKey) {
+            const meta = mcState.hitMetas.get(sym);
+            if (!meta) return;
+            const shift = Math.round(-e.deltaX / Math.max(1, meta.barStep));
+            const offset = Math.max(0, Math.min(meta.total - meta.visCount, meta.offset + shift));
+            mcState.view.set(sym, { count: meta.visCount, offset });
+            paintTile(sym);
+            return;
+          }
+          const k = Math.exp(Math.max(-0.5, Math.min(0.5, e.deltaY * (e.ctrlKey ? 0.01 : 0.0025))));
+          zoomTile(sym, k, e.clientX);
+        },
+        { passive: false }
+      );
+      canvas.addEventListener("dblclick", () => resetTile(sym));
     });
 
     // Draw all tiles immediately & kick off live Yahoo fetches opportunistically
     requestAnimationFrame(() => {
       renderAllTiles();
-      shown.forEach((sym) => tryFetchLiveBars(sym, effectiveTf(sym)));
+      shown.forEach((sym) => {
+        tryFetchLiveBars(sym, effectiveTf(sym));
+        fetchGex(sym);
+      });
     });
   }
 

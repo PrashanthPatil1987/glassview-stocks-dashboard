@@ -48,6 +48,41 @@ def aggregate(bars: list, seconds: int) -> list:
     return out
 
 
+def drop_spikes(bars: list) -> list:
+    """Drop one-bar bad prints: a bar far (>2.5%) from its neighbours while they agree with each other."""
+    out: list = []
+    for i, bar in enumerate(bars):
+        if out and i + 1 < len(bars):
+            ref = out[-1][4]
+            nxt = bars[i + 1][4]
+            far = max(abs(bar[k] - ref) for k in (1, 4)) / ref > 0.025
+            if far and abs(nxt - ref) / ref < 0.01:
+                continue
+        out.append(bar)
+    return out
+
+
+def clean_ext_prints(bars: list) -> list:
+    """Extended-hours bars from Yahoo carry no volume and often contain stray prints far from the market.
+    Pull any price that sits more than 1.2% from the local median (prior 4 closes + next 2) back to it."""
+    out: list = []
+    n = len(bars)
+    for i, bar in enumerate(bars):
+        if bar[5]:
+            out.append(bar)
+            continue
+        near = [x[4] for x in out[-4:]] + [bars[j][4] for j in range(i + 1, min(n, i + 3))]
+        if len(near) < 3:
+            out.append(bar)
+            continue
+        near.sort()
+        med = near[len(near) // 2]
+        lo, hi = med * 0.988, med * 1.012
+        o, h, l, c = (min(max(v, lo), hi) for v in bar[1:5])
+        out.append([bar[0], o, max(h, o, c), min(l, o, c), c, bar[5]])
+    return out
+
+
 def session_prev_close(bars: list, gmtoffset: int, tf: str):
     """Close of the previous trading day's regular session, from the bars themselves."""
     if len(bars) < 2:
@@ -99,6 +134,20 @@ def fetch_bars(symbol: str, tf: str, mode: str) -> dict:
         v = (q.get("volume") or [0] * len(ts))[i] or 0
         bars.append([t, round(o, 4), round(h, 4), round(l, 4), round(c, 4), int(v)])
 
+    if tf != "1d":
+        bars = drop_spikes(bars)
+        bars = clean_ext_prints(bars)
+        # Yahoo sends bad prints (wicks several % away from the body), mostly around the open and close
+        # and in extended hours. Cap each wick at a few typical bar ranges beyond its body.
+        ranges = sorted(b[2] - b[3] for b in bars if b[2] > b[3])
+        typical = ranges[len(ranges) // 2] if ranges else 0
+        for b in bars:
+            top, bot = max(b[1], b[4]), min(b[1], b[4])
+            cap = max(typical * (4 if b[5] else 2.5), top * 0.0008)
+            if b[2] > top + cap:
+                b[2] = round(top + cap, 4)
+            if b[3] < bot - cap:
+                b[3] = round(bot - cap, 4)
     if tf == "10m":
         bars = aggregate(bars, 600)
 

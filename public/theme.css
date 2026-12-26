@@ -613,6 +613,7 @@ tbody tr:hover {
 .c-ema21 { color: var(--amber) !important; }
 .c-ema50 { color: #6366f1 !important; }
 .c-ema200 { color: var(--rose) !important; }
+:root[data-theme="dark"] .c-vwap, :root[data-theme="aurora"] .c-vwap { color: #e879f9 !important; }
 .c-cloud1 { color: var(--emerald) !important; }
 .c-cloud2 { color: var(--cyan) !important; }
 .c-cloud3 { color: #6366f1 !important; }

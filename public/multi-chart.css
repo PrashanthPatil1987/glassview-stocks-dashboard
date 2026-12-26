@@ -297,7 +297,11 @@ body.mc-autofit-open {
   position: fixed;
   inset: 16px;
   z-index: 90;
-  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.45);
+  background: var(--surface-solid, var(--bg));
+  background-color: var(--bg-deep, var(--bg));
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: 0 0 0 100vmax var(--gv-backdrop, rgba(3, 7, 12, 0.72)), 0 28px 90px rgba(0, 0, 0, 0.45);
 }
 
 .mc-tile-head {
@@ -328,6 +332,10 @@ body.mc-autofit-open {
 .mc-tile-head:hover .mc-drag {
   color: var(--cyan);
   opacity: 1;
+}
+
+.mc-tile [data-mc-reset][hidden] {
+  display: none;
 }
 
 .mc-tile.maximized .mc-tile-head,
@@ -524,6 +532,9 @@ body.mc-autofit-open {
 
 .mc-tile-foot .s { color: var(--emerald); font-weight: 600; }
 .mc-tile-foot .r { color: var(--rose); font-weight: 600; }
+.mc-tile-foot .cw { color: var(--info); font-weight: 600; }
+.mc-tile-foot .pw { color: var(--rose); font-weight: 600; }
+.mc-tile-foot .fl { color: var(--amber); font-weight: 600; }
 
 .mc-pin-btn {
   display: inline-flex;

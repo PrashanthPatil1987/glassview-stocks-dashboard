@@ -16,7 +16,7 @@
     symbol: "AAPL",
     tf: "5m",
     hoverIdx: null,
-    show: { ema10: true, ema21: true, ema50: true, ema200: true, cloud512: true, cloud89: false, cloud3450: true, levels: true, ext: true, volume: true },
+    show: { ema10: true, ema21: true, ema50: true, ema200: true, cloud512: true, cloud89: false, cloud3450: true, vwap: true, levels: true, ext: true, volume: true },
     barsCache: new Map(),
     hitMeta: null,
   };
@@ -43,11 +43,11 @@
 
   function levelSpecs(stock) {
     const P = window.GVChart.getPalette();
+    // Same format as the app: Call Wall, GEX Flip, Put Wall (zone, labelled line, axis tag).
     return [
-      { price: stock.r1, label: "R1", color: P.rLine, style: "dashed" },
-      { price: stock.call, label: "Call Wall", color: P.callWall, style: "solid" },
-      { price: stock.flip, label: "GEX Flip", color: P.flip, style: "dotted" },
-      { price: stock.s1, label: "S1", color: P.sLine, style: "dashed" },
+      { price: stock.call, label: "Call Wall", tag: "CW", color: P.callWall, style: "solid", width: 1.6, zone: 0.0012, axis: true, pin: true },
+      { price: stock.flip, label: "GEX Flip", tag: "FLIP", color: P.flip, style: "dashed", width: 1.6, axis: true, pin: true },
+      { price: stock.put, label: "Put Wall", tag: "PW", color: P.putWall, style: "solid", width: 1.6, zone: 0.0012, axis: true, pin: true },
     ];
   }
 
@@ -144,7 +144,7 @@
         symbol: t.symbol,
         bars,
         levels: levelSpecs(t).slice(0, 2),
-        show: { ema10: false, ema21: true, ema50: true, ema200: false, cloud512: true, cloud89: false, cloud3450: true, levels: true, ext: true, volume: true },
+        show: { ema10: false, ema21: true, ema50: true, ema200: false, cloud512: true, cloud89: false, cloud3450: true, vwap: true, levels: true, ext: true, volume: true },
         compact: true,
         watermark: t.symbol,
       });
@@ -173,7 +173,7 @@
         symbol: "NVDA",
         bars: getBars(nvda, "5m", 104),
         levels: levelSpecs(nvda).slice(0, 3),
-        show: { ema10: true, ema21: true, ema50: true, ema200: false, cloud512: true, cloud89: false, cloud3450: true, levels: true, ext: true, volume: true },
+        show: { ema10: true, ema21: true, ema50: true, ema200: false, cloud512: true, cloud89: false, cloud3450: true, vwap: true, levels: true, ext: true, volume: true },
         watermark: "NVDA",
       });
     }
@@ -190,7 +190,7 @@
           symbol: t.symbol,
           bars: getBars(t, "15m", 76),
           levels: levelSpecs(t).slice(0, 1),
-          show: { ema10: false, ema21: true, ema50: true, ema200: false, cloud512: true, cloud89: false, cloud3450: true, levels: true, ext: true, volume: false },
+          show: { ema10: false, ema21: true, ema50: true, ema200: false, cloud512: true, cloud89: false, cloud3450: true, vwap: true, levels: true, ext: true, volume: false },
           compact: true,
           watermark: t.symbol,
         });
