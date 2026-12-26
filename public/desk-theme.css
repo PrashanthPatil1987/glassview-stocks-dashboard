@@ -761,38 +761,35 @@ body.on-home #homeView {
 body.on-home #homeView ~ main,
 body.on-home #tvPanel { display: none !important; }
 
-/* The tiles share out the whole window: three equal rows, and icons and labels grow with it */
+/* Medium tiles in three rows, centred. They grow a little with the window, up to a limit. */
 .home-grid {
-  --icon: clamp(46px, min(3.8vw, 7vh), 104px);
-  --label: clamp(14.5px, min(1.12vw, 2vh), 28px);
-  --gap: clamp(12px, 1vw, 26px);
-  flex: 1;
+  --icon: clamp(40px, min(2.7vw, 5.4vh), 68px);
+  --label: clamp(14px, min(1vw, 1.8vh), 20px);
+  --tile: clamp(100px, 14.5vh, 180px);
+  --gap: clamp(12px, 0.9vw, 20px);
+  width: 100%;
+  max-width: 2000px;
+  margin: auto;
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  grid-auto-rows: minmax(min-content, 1fr);
-  gap: clamp(18px, 2.6vh, 44px) var(--gap);
+  gap: clamp(20px, 3.4vh, 46px);
 }
 
-.home-sec { display: flex; flex-direction: column; grid-column: span var(--n); min-width: 0; }
-.home-sec.wide { grid-column: 1 / -1; }
 .day { --c: var(--amber); --c-bg: var(--amber-bg); }
 .swing { --c: var(--info); --c-bg: var(--info-bg); }
 .long { --c: var(--emerald); --c-bg: var(--emerald-bg); }
 
 .home-sec h2 {
   margin: 0 0 10px;
-  font: 700 calc(var(--label) * 1.1)/1.3 var(--font-display);
+  font: 700 calc(var(--label) * 1.15)/1.3 var(--font-display);
   letter-spacing: -0.01em;
 }
 
-.home-sec h2 small { display: block; color: var(--muted); font: 500 max(12.5px, calc(var(--label) * 0.8))/1.3 "Inter", sans-serif; letter-spacing: 0; }
+.home-tiles { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--gap); }
 
-.home-tiles {
-  flex: 1;
-  display: grid;
-  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
-  gap: var(--gap);
-}
+/* The three trading styles: wide tiles with the holding time */
+.execute .home-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.execute .home-tile { flex-direction: row; gap: calc(var(--icon) * 0.36); min-height: calc(var(--tile) * 0.8); text-align: left; }
+.home-tile small { display: block; margin-top: 2px; color: var(--muted); font-size: max(12px, calc(var(--label) * 0.8)); font-weight: 500; }
 
 /* Clear blue glass. The soft blue light behind the page is what shows through it. */
 body.on-home {
@@ -827,10 +824,10 @@ body.on-home .main {
   align-items: center;
   justify-content: center;
   gap: calc(var(--icon) * 0.24);
-  min-height: 104px;
-  padding: 14px 6px;
+  min-height: var(--tile);
+  padding: 12px 6px;
   border: 1px solid var(--glass-line);
-  border-radius: clamp(14px, 1.1vw, 26px);
+  border-radius: clamp(14px, 0.9vw, 20px);
   background: linear-gradient(145deg, var(--glass), var(--glass-2));
   box-shadow: inset 0 1px 0 var(--glass-shine), 0 10px 28px -18px rgba(15, 60, 150, 0.55);
   -webkit-backdrop-filter: blur(14px) saturate(1.3);
@@ -1000,18 +997,14 @@ body.on-home #tickerTabs { display: none; }
 }
 
 @media (max-width: 1000px) {
-  .home-grid { --icon: 46px; --label: 14.5px; --gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; align-content: start; gap: 24px 12px; }
-  .home-sec { grid-column: span 1; }
-  .home-sec.day { grid-column: 1 / -1; }
-  .home-sec.day .home-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .home-sec.wide .home-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .home-grid { --icon: 44px; --label: 14.5px; --tile: 104px; --gap: 10px; align-content: start; margin: 0; gap: 24px; }
+  .home-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 @media (max-width: 600px) {
-  .home-sec.day .home-tiles,
-  .home-sec.wide .home-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .home-grid { --label: 13.5px; }
-  .home-tile { gap: 9px; min-height: 96px; }
+  .home-grid { --icon: 40px; --label: 13px; --tile: 92px; --gap: 8px; }
+  .home-tile,
+  .execute .home-tile { flex-direction: column; gap: 8px; padding: 10px 2px; min-height: var(--tile); text-align: center; }
   body.on-home #homeView { padding: 16px 14px; }
   .home-btn .logo { display: none; }
   #tickerTabs { padding: 12px 14px 0; }

@@ -29,31 +29,33 @@
   };
   const icon = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
 
-  // Every destination lives here once: [href, label, icon]
+  // Every destination lives here once: [href, label, icon, note]
   const SECTIONS = [
-    { name: "Day trade", hold: "In and out today", kind: "day", tiles: [
-      ["#/daytrade", "Day plan", "bolt"], ["#/analyze", "Analyze", "target"], ["#/snapshot", "GEX scan", "scan"],
-      ["#/buyzone", "Buy zone", "up"], ["#/sellzone", "Sell zone", "down"]] },
-    { name: "Swing trade", hold: "Days to weeks", kind: "swing", tiles: [["#/longpicks", "Swing picks", "swing"]] },
-    { name: "Long term", hold: "Weeks to months", kind: "long", tiles: [["#/leaders", "Leaders", "trophy"]] },
-    { name: "Market", tiles: [
-      ["#/overview", "Overview", "eye"], ["#/charts", "Charts", "candles"], ["#/breadth", "Breadth", "gauge"],
-      ["#/sectors", "Sectors", "grid"], ["/dashboard", "Top 20", "list"], ["/dashboard#momentum", "Momentum", "rocket"],
-      ["#/stockbee", "Stockbee", "bars"]] },
     { name: "Research", tiles: [
-      ["#/news", "News", "news"], ["#/catalysts", "Catalysts", "star"], ["#/insiders", "Insiders", "person"], ["#/learn", "Learn", "book"], ["#/learn/quiz", "Quiz", "quiz"]] },
+      ["#/charts", "Charts", "candles"], ["#/overview", "Overview", "eye"], ["#/sectors", "Sectors", "grid"], ["#/news", "News", "news"],
+      ["#/catalysts", "Catalysts", "star"], ["#/insiders", "Insiders", "person"], ["#/learn", "Learn", "book"], ["#/learn/quiz", "Quiz", "quiz"]] },
+    { name: "Plan", tiles: [
+      ["#/analyze", "Analyze", "target"], ["#/snapshot", "GEX scan", "scan"], ["#/buyzone", "Buy zone", "up"], ["#/sellzone", "Sell zone", "down"],
+      ["/dashboard#momentum", "Momentum", "rocket"], ["#/stockbee", "Stockbee", "bars"], ["#/breadth", "Breadth", "gauge"], ["/dashboard", "Top 20", "list"]] },
+    { name: "Execute", cls: "execute", tiles: [
+      ["#/daytrade", "Day trade", "bolt", "In and out today"], ["#/longpicks", "Swing trade", "swing", "Days to weeks"],
+      ["#/leaders", "Long term", "trophy", "Weeks to months"]] },
   ];
   // Trade type shown next to the page title, so it is always clear how long a plan is meant to be held.
-  const TYPE = {};
-  SECTIONS.filter((s) => s.kind).forEach((s) => s.tiles.forEach(([href]) => { TYPE[href.slice(2)] = s; }));
+  const DAY = { name: "Day trade", hold: "In and out today", kind: "day" };
+  const TYPE = {
+    daytrade: DAY, analyze: DAY, snapshot: DAY, buyzone: DAY, sellzone: DAY,
+    longpicks: { name: "Swing trade", hold: "Days to weeks", kind: "swing" },
+    leaders: { name: "Long term", hold: "Weeks to months", kind: "long" },
+  };
   const TABS = [["charts", "Chart"], ["daytrade", "Day plan"], ["analyze", "Analyze"], ["news", "News"], ["catalysts", "Catalysts"], ["insiders", "Insiders"]];
 
   const main = document.querySelector(".main"), view = document.getElementById("view"), tape = document.getElementById("tape");
   const home = document.createElement("main");
   home.id = "homeView"; home.className = "view"; home.tabIndex = -1;
   home.innerHTML = `<h1 class="sr-only">Glassview menu</h1><div class="home-grid">${SECTIONS.map((s) =>
-    `<section class="home-sec ${s.kind || "wide"}" style="--n:${s.tiles.length}"><h2>${s.name}${s.hold ? `<small>${s.hold}</small>` : ""}</h2>
-      <div class="home-tiles">${s.tiles.map(([href, label, ic]) => `<a class="home-tile" href="${href}">${icon(ic)}<span>${label}</span></a>`).join("")}</div></section>`).join("")}</div>`;
+    `<section class="home-sec ${s.cls || ""}"><h2>${s.name}</h2>
+      <div class="home-tiles">${s.tiles.map(([href, label, ic, note]) => `<a class="home-tile" href="${href}">${icon(ic)}<span>${label}${note ? `<small>${note}</small>` : ""}</span></a>`).join("")}</div></section>`).join("")}</div>`;
   main.insertBefore(home, view);
   const tabs = document.createElement("nav");
   tabs.id = "tickerTabs"; tabs.hidden = true; tabs.setAttribute("aria-label", "Pages for this ticker");
