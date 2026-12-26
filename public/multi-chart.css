@@ -171,6 +171,91 @@
   gap: 6px;
 }
 
+.mc-autofit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.mc-autofit-btn:hover {
+  background: var(--cyan);
+  border-color: var(--cyan);
+  color: var(--on-acc);
+}
+
+.mc-autofit-btn.active {
+  background: var(--cyan);
+  border-color: var(--cyan);
+  color: var(--on-acc);
+}
+
+/* Auto-Fit to Screen Mode */
+body.mc-autofit-open {
+  overflow: hidden;
+}
+
+.mc-workspace.mc-autofit {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  height: 100dvh;
+  width: 100vw;
+  padding: 10px;
+  gap: 8px;
+  background: var(--bg-deep);
+  overflow: hidden;
+}
+
+.mc-workspace.mc-autofit .mc-toolbar {
+  flex-shrink: 0;
+  padding: 8px 12px;
+  gap: 6px;
+}
+
+.mc-workspace.mc-autofit .mc-grid {
+  flex: 1 1 0;
+  min-height: 0;
+  gap: 8px;
+  grid-auto-rows: minmax(0, 1fr);
+}
+
+.mc-workspace.mc-autofit .mc-tile {
+  min-height: 0;
+  height: 100%;
+}
+
+.mc-workspace.mc-autofit .mc-tile-head {
+  padding: 5px 10px;
+  flex-shrink: 0;
+}
+
+.mc-workspace.mc-autofit .mc-ohlc-bar {
+  padding: 3px 10px;
+  flex-shrink: 0;
+}
+
+.mc-workspace.mc-autofit .mc-canvas-wrap {
+  flex: 1 1 0;
+  height: auto !important;
+  min-height: 0;
+}
+
+.mc-workspace.mc-autofit .mc-tile-foot {
+  padding: 4px 10px;
+  flex-shrink: 0;
+}
+
 /* Multi-Chart Responsive Grid */
 .mc-grid {
   display: grid;
@@ -493,5 +578,17 @@
   .mc-grid.layout-2 .mc-canvas-wrap,
   .mc-grid.layout-4 .mc-canvas-wrap {
     height: 240px;
+  }
+  .mc-workspace.mc-autofit {
+    overflow-y: auto;
+    padding: 8px;
+  }
+  .mc-workspace.mc-autofit .mc-grid {
+    flex: none;
+    grid-auto-rows: auto;
+  }
+  .mc-workspace.mc-autofit .mc-canvas-wrap {
+    height: 240px !important;
+    flex: none;
   }
 }

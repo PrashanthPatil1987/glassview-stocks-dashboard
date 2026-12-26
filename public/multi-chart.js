@@ -58,6 +58,7 @@
     hitMetas: new Map(),
     hoverIdx: new Map(),
     maximized: null,
+    autofit: false,
     toastTimer: null,
     active: false,
   });
@@ -153,7 +154,13 @@
             : `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
         return { time: lt, label, open: o, high: h, low: l, close: c, volume: v, ext };
       });
-      mcState.barsCache.set(key, { bars, isLive: true, fetchedAt: Date.now(), price: json.price });
+      mcState.barsCache.set(key, {
+        bars,
+        isLive: true,
+        fetchedAt: Date.now(),
+        price: json.price ?? bars[bars.length - 1]?.close,
+        prevClose: json.prev_close ?? bars[0]?.open,
+      });
       if (mcState.active) paintTile(sym);
     } catch {
       // Keep calibrated fallback bars silently
@@ -187,6 +194,16 @@
       srcBadge.textContent = entry.isLive ? "LIVE" : "SIM";
       srcBadge.classList.toggle("live", entry.isLive);
       srcBadge.title = entry.isLive ? "Live Yahoo Finance OHLCV bars" : "Calibrated realistic OHLCV bars anchored to snapshot quote";
+    }
+    if (entry.isLive && entry.price != null && isFinite(entry.price)) {
+      const pxEl = tile.querySelector(".mc-tile-price");
+      if (pxEl) pxEl.textContent = "$" + Number(entry.price).toFixed(2);
+      const chgEl = tile.querySelector(".mc-tile-chg");
+      if (chgEl && entry.prevClose > 0) {
+        const pct = ((entry.price - entry.prevClose) / entry.prevClose) * 100;
+        chgEl.textContent = `${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%`;
+        chgEl.className = `mc-tile-chg ${pct >= 0 ? "pos" : "neg"}`;
+      }
     }
 
     const meta = window.GVChart.renderCandles(canvas, {
@@ -272,7 +289,8 @@
     const stockChoices = Array.from(new Set([...Object.keys(DEFAULT_QUOTES), ...getStocksList().map((s) => s.ticker)])).sort();
     const full = mcState.tickers.length >= MAX_CHARTS;
 
-    container.className = "mc-workspace";
+    container.className = "mc-workspace" + (mcState.autofit ? " mc-autofit" : "");
+    document.body.classList.toggle("mc-autofit-open", !!mcState.autofit);
     container.removeAttribute("role");
     container.removeAttribute("tabindex");
     container.removeAttribute("aria-label");
@@ -308,6 +326,9 @@
               .map(([k, p]) => `<button type="button" class="mc-preset-btn" data-mc-preset="${k}">${p.label}</button>`)
               .join("")}
             <button type="button" class="mc-preset-btn" data-mc-preset="top6">Top 6 Board</button>
+            <button type="button" class="mc-autofit-btn${mcState.autofit ? " active" : ""}" id="mcAutofitBtn" aria-pressed="${mcState.autofit ? "true" : "false"}" title="${mcState.autofit ? "Exit Auto-Fit to Screen (Esc)" : "Auto-size charts to fit full screen"}">
+              ${mcState.autofit ? "&#x2715; Exit Fit" : "&#x26F6; Auto-Fit"}
+            </button>
           </div>
         </div>
         <div class="mc-row">
@@ -426,6 +447,15 @@
       });
     });
 
+    const autofitBtn = container.querySelector("#mcAutofitBtn");
+    if (autofitBtn) {
+      autofitBtn.addEventListener("click", () => {
+        mcState.autofit = !mcState.autofit;
+        mcState.maximized = null;
+        render(container);
+      });
+    }
+
     // Wire tile controls
     container.querySelectorAll("[data-mc-tile-tf]").forEach((sel) => {
       sel.addEventListener("change", () => {
@@ -490,6 +520,8 @@
   function deactivate() {
     mcState.active = false;
     mcState.maximized = null;
+    mcState.autofit = false;
+    document.body.classList.remove("mc-autofit-open");
   }
 
   let resizeRaf = 0;
@@ -504,9 +536,14 @@
   });
 
   window.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && mcState.maximized) {
-      mcState.maximized = null;
-      if (mcState.active && mcState.container) render(mcState.container);
+    if (e.key === "Escape") {
+      if (mcState.maximized) {
+        mcState.maximized = null;
+        if (mcState.active && mcState.container) render(mcState.container);
+      } else if (mcState.autofit) {
+        mcState.autofit = false;
+        if (mcState.active && mcState.container) render(mcState.container);
+      }
     }
   });
 
