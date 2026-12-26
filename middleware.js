@@ -50,6 +50,33 @@ async function readSession(request) {
   }
 }
 
+// Re-check the account in the database so a cancellation or a failed payment ends access at once,
+// not when the 7-day login cookie runs out. Results are cached per instance for 60 seconds.
+const statusCache = new Map();
+async function liveStatus(email, fallback) {
+  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (!url || !token || !email) return fallback;
+  const hit = statusCache.get(email);
+  if (hit && hit.until > Date.now()) return hit.status;
+  try {
+    const res = await fetch(url.replace(/\/$/, ""), {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify(["GET", `user:${email}`]),
+      signal: AbortSignal.timeout(2500),
+    });
+    if (!res.ok) return fallback;
+    const out = await res.json();
+    const status = out.result ? JSON.parse(out.result).status || "pending" : "deleted";
+    statusCache.set(email, { status, until: Date.now() + 60_000 });
+    if (statusCache.size > 5000) statusCache.clear();
+    return status;
+  } catch {
+    return fallback; // database hiccup: fall back to the signed cookie rather than locking everyone out
+  }
+}
+
 function deny(request, isApi, to) {
   if (isApi) {
     return new Response(JSON.stringify({ error: "Please log in with an active subscription" }), {
@@ -74,6 +101,9 @@ export default async function middleware(request) {
   if (pathname.startsWith("/admin")) {
     return isAdmin ? undefined : deny(request, isApi, "/login?admin=1");
   }
-  if (isAdmin || claims.status === "active") return undefined; // continue to the page / API
+  if (isAdmin) return undefined;
+  const status = await liveStatus(claims.sub, claims.status);
+  if (status === "active") return undefined; // continue to the page / API
+  if (status === "deleted") return deny(request, isApi, "/login?next=" + encodeURIComponent(pathname));
   return deny(request, isApi, "/pending");
 }
