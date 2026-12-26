@@ -61,7 +61,7 @@
 
   function card(c) {
     const kind = c.kind === "Analyst" && c.sub && c.sub !== "Analyst" ? `Analyst · ${c.sub}` : c.kind;
-    const tks = (c.moves || []).map((m) => `<button class="cv-tk" data-sym="${esc(m.sym)}" title="Analyze ${esc(m.sym)}">${esc(m.sym)} ${pct(m.d1)}</button>`).join("");
+    const tks = (c.moves || []).map((m) => `<button class="cv-tk" data-sym="${esc(m.sym)}" title="Open the ${esc(m.sym)} chart">${esc(m.sym)} ${pct(m.d1)}</button>`).join("");
     const url = safeUrl(c.url);
     return `<article class="cv-card ${c.tone === "up" ? "up" : c.tone === "dn" ? "dn" : ""}">
       <div class="cv-kind">${esc(kind)}</div><h3>${esc(c.title)}</h3>${c.detail ? `<p>${esc(c.detail)}</p>` : ""}
@@ -88,7 +88,7 @@
        <div class="cv-note">Analyst actions from the last 3 days and headlines from the last 30 hours, across ${d.scanned} watchlist tickers${d.ticker ? "" : " plus the market news feed"}. ${esc(d.sources)}. Updated ${esc(t)}. Ticker moves are today's change (pre-market before the open). Not financial advice.</div>`;
     box.querySelector("#cvSub").textContent = `${d.cards.length} catalysts · ${d.up} bullish · ${d.down} bearish · updated ${t}`;
     box.querySelectorAll(".cv-chip").forEach((b) => b.addEventListener("click", () => { state.kind = b.dataset.k; grid(); }));
-    box.querySelector("#cvGrid").addEventListener("click", (e) => { const b = e.target.closest(".cv-tk"); if (b) location.hash = `#/analyze/${b.dataset.sym}`; });
+    box.querySelector("#cvGrid").addEventListener("click", (e) => { const b = e.target.closest(".cv-tk"); if (b) location.hash = `#/charts/${b.dataset.sym}`; });
     grid();
   }
 
@@ -110,7 +110,7 @@
   }
 
   function shell(sym) {
-    box.innerHTML = `<div class="cv-head"><div><h1>${sym ? esc(sym) + " catalysts" : "Catalysts"}</h1><p class="cv-sub" id="cvSub">Upgrades, downgrades and target changes, plus deals, product news, policy, corporate and financing headlines.</p></div>
+    box.innerHTML = `<div class="cv-head"><div><h1>${sym ? esc(sym) + " catalysts" : "Catalysts"}</h1><p class="cv-sub" id="cvSub">Analyst moves and company news.</p></div>
       <div class="cv-ctl"><input class="input" id="cvSym" placeholder="Ticker (optional)" maxlength="10" value="${esc(sym)}"><button class="btn primary" id="cvGo">Load</button><button class="btn" id="cvRefresh">↻ Refresh</button></div></div>
       <div id="cvBody"></div>`;
     const go = () => { const t = box.querySelector("#cvSym").value.trim().toUpperCase().replace(/[^A-Z0-9.^-]/g, ""); location.hash = `#/catalysts${t ? "/" + t : ""}`; };

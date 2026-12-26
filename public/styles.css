@@ -131,64 +131,22 @@ textarea {
   padding: 16px;
 }
 
-/* ==========================================================================
-   Integrated Suite Switcher (#gvApps injected by auth.js)
-   ========================================================================== */
-#gvApps {
-  display: flex;
-  flex-wrap: nowrap;
+/* Tile menu button (injected by auth.js) */
+#gvMenu {
+  display: inline-flex;
   align-items: center;
-  gap: 2px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding: 5px 8px;
-  border-radius: 12px;
-  background: var(--surface-glass, rgba(255, 255, 255, 0.85));
-  border: 1px solid var(--glass-border);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
-  font-size: 0.74rem;
-}
-
-#gvApps::-webkit-scrollbar {
-  display: none;
-}
-
-#gvApps .gv-suite-sep {
-  width: 1px;
-  height: 15px;
-  background: var(--glass-border-strong);
-  margin: 0 5px;
-  flex-shrink: 0;
-}
-
-#gvApps b {
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  padding: 0 5px 0 3px;
-  white-space: nowrap;
-}
-
-#gvApps a {
-  color: var(--text-secondary);
+  gap: 7px;
   text-decoration: none;
-  padding: 5px 8px;
-  border-radius: 7px;
-  font-weight: 600;
-  white-space: nowrap;
-  transition: background 0.14s ease, color 0.14s ease;
 }
 
-#gvApps a:hover {
-  background: rgba(15, 23, 42, 0.05);
-  color: var(--text-primary);
-}
+#gvMenu + .brand { margin-right: auto; }
 
-#gvApps a.on {
-  background: var(--cyan);
-  color: var(--on-acc);
+#gvMenu svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
 }
 
 /* ==========================================================================
@@ -1723,11 +1681,6 @@ textarea {
   .btn-glass-secondary {
     padding: 6px 10px;
     font-size: 0.75rem;
-  }
-  #gvApps {
-    padding: 4px 6px;
-    font-size: 0.71rem;
-    -webkit-overflow-scrolling: touch;
   }
   .kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

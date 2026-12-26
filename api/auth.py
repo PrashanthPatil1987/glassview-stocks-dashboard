@@ -57,7 +57,9 @@ class handler(BaseHTTPRequestHandler):
                     claims, cookie = None, A.clear_cookie()
             except RuntimeError:
                 pass  # database unreachable: keep the current session
-        self._send({"session": claims, "stripe_enabled": stripe_enabled(), "plans": A.PLANS}, cookie=cookie)
+        commercial = A.commercial_on()
+        self._send({"session": claims, "commercial": commercial, "stripe_enabled": commercial and stripe_enabled(),
+                    "plans": A.PLANS if commercial else {}}, cookie=cookie)
 
     def do_POST(self) -> None:  # noqa: N802
         try:
@@ -67,6 +69,8 @@ class handler(BaseHTTPRequestHandler):
             body = {}
         action = body.get("action")
         try:
+            if action in ("signup", "checkout") and not A.commercial_on():
+                return self._send({"error": "Sign-up is closed right now."}, HTTPStatus.FORBIDDEN)
             if action == "signup":
                 return self._signup(body)
             if action == "login":

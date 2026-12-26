@@ -2,8 +2,7 @@
 (() => {
   "use strict";
   const view = document.getElementById("view");
-  const nav = document.getElementById("nav");
-  if (!view || !nav) return;
+  if (!view) return;
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const pct = (v, d = 2) => (v == null ? "–" : (v >= 0 ? "+" : "") + Number(v).toFixed(d) + "%");
   const cls = (v) => (v == null ? "" : v >= 0 ? "up" : "dn");
@@ -27,16 +26,11 @@
   page.id = "lbView"; page.className = "view"; page.hidden = true; page.tabIndex = -1;
   view.parentNode.insertBefore(page, view.nextSibling);
 
-  const lnav = document.createElement("nav");
-  lnav.id = "lbNav";
-  lnav.innerHTML = '<div class="group">Leaders</div><a href="#/leaders"><span class="ic">★</span>Leaderboard</a>';
-  nav.parentNode.insertBefore(lnav, nav);
-
   let gen = 0;
 
   function sectorTable(d) {
     const rows = d.sectors.map((s) => `<tr>
-      <td><b>${esc(s.etf)}</b> <span class="dim">${esc(s.name)}</span> ${s.leading ? '<span class="tag lead">Leading</span>' : ""}</td>
+      <td><a href="#/charts/${esc(s.etf)}"><b>${esc(s.etf)}</b></a> <span class="dim">${esc(s.name)}</span> ${s.leading ? '<span class="tag lead">Leading</span>' : ""}</td>
       <td class="num ${cls(s.day)}">${pct(s.day)}</td><td class="num ${cls(s.w1)}">${pct(s.w1)}</td>
       <td class="num ${cls(s.m1)}">${pct(s.m1)}</td><td class="num ${cls(s.m3)}">${pct(s.m3)}</td>
       <td class="num ${cls(s.rs_spy_1m)}">${pct(s.rs_spy_1m)}</td><td class="num ${cls(s.rs_spy_3m)}">${pct(s.rs_spy_3m)}</td>
@@ -58,7 +52,7 @@
       const tag = /^Near/.test(r.setup) ? "near" : /^Extended/.test(r.setup) ? "ext" : "";
       return `<tr>
         <td class="num dim">${i + 1}</td>
-        <td><a href="#/analyze/${esc(r.sym)}" title="Open the chart and analysis"><b>${esc(r.sym)}</b></a><div class="dim small">${esc(r.name)}</div></td>
+        <td><a href="#/charts/${esc(r.sym)}" title="Open the ${esc(r.sym)} chart"><b>${esc(r.sym)}</b></a><div class="dim small">${esc(r.name)}</div></td>
         <td><b>${esc(r.sector)}</b><div class="dim small">${esc(r.sector_name)}</div></td>
         <td class="num">${num(r.price)}<div class="small ${cls(r.day)}">${pct(r.day)}</div></td>
         <td class="num ${cls(r.rs.spy_1m)}">${pct(r.rs.spy_1m, 1)}<div class="small ${cls(r.rs.spy_3m)}">${pct(r.rs.spy_3m, 1)} 3M</div></td>
@@ -77,7 +71,7 @@
     if (!d.exited.length) return "";
     return `<div class="card" style="margin-top:16px"><h3>Exited the board</h3><div class="table-wrap"><table><thead><tr><th>Ticker</th><th>Exited</th>
       <th class="num">Added at</th><th class="num">Exit price</th><th>Reason</th></tr></thead><tbody>${d.exited.slice(0, 15).map((x) => `<tr>
-      <td><a href="#/analyze/${esc(x.sym)}"><b>${esc(x.sym)}</b></a></td><td class="dim">${esc(x.date)}</td><td class="num">${num(x.added_price)}</td>
+      <td><a href="#/charts/${esc(x.sym)}"><b>${esc(x.sym)}</b></a></td><td class="dim">${esc(x.date)}</td><td class="num">${num(x.added_price)}</td>
       <td class="num">${num(x.exit_price)}</td><td class="dn">${esc(x.reason)}</td></tr>`).join("")}</tbody></table></div></div>`;
   }
 
@@ -117,9 +111,7 @@
   function update() {
     const pageId = location.hash.replace(/^#\/?/, "").split("/")[0];
     const on = pageId === "leaders";
-    lnav.querySelector("a").classList.toggle("active", on);
     if (!on) { page.hidden = true; view.style.display = ""; return; }
-    nav.querySelectorAll("a.active").forEach((a) => a.classList.remove("active"));
     view.style.display = "none"; page.hidden = false;
     document.title = "Leaderboard · Glassview Desk";
     window.scrollTo(0, 0);

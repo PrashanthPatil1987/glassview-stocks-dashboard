@@ -33,7 +33,7 @@
           tf: ["1m", "5m", "10m", "15m", "1h", "1d"].includes(parsed.tf) ? parsed.tf : "5m",
           perTf: parsed.perTf || {},
           show: Object.assign(
-            { cloud512: true, cloud3450: true, ema21: true, ema50: true, ema10: false, ema200: false, vwap: true, levels: true, gex2: false, ext: true, volume: true },
+            { cloud512: true, cloud3450: true, ema21: true, ema50: true, ema10: false, ema200: false, vwap: true, levels: true, gex2: false, sweeps: true, ext: true, volume: true },
             parsed.show || {}
           ),
         };
@@ -44,7 +44,7 @@
       layout: 6,
       tf: "5m",
       perTf: {},
-      show: { cloud512: true, cloud3450: true, ema21: true, ema50: true, ema10: false, ema200: false, vwap: true, levels: true, gex2: false, ext: true, volume: true },
+      show: { cloud512: true, cloud3450: true, ema21: true, ema50: true, ema10: false, ema200: false, vwap: true, levels: true, gex2: false, sweeps: true, ext: true, volume: true },
     };
   }
 
@@ -159,6 +159,7 @@
       mcState.barsCache.set(key, {
         bars,
         isLive: true,
+        now: Date.now() / 1000 + off,
         fetchedAt: Date.now(),
         price: json.price ?? bars[bars.length - 1]?.close,
         prevClose: json.prev_close ?? bars[0]?.open,
@@ -252,6 +253,8 @@
       symbol: sym,
       bars: entry.bars,
       levels: gx.specs,
+      // Only on live bars: a sweep on simulated bars would mean nothing
+      sweeps: mcState.show.sweeps && entry.isLive ? (entry.sweeps = entry.sweeps || window.GVSweeps.find(entry.bars, entry.now)) : [],
       show: mcState.show,
       compact: !isMax && mcState.layout >= 6,
       hoverIdx,
@@ -485,6 +488,7 @@
               ["vwap", "VWAP"],
               ["levels", "GEX Levels"],
               ["gex2", "Secondary GEX"],
+              ["sweeps", "Liquidity sweeps (LS)"],
               ["volume", "Volume"],
               ["ext", "Pre/Post"],
             ]

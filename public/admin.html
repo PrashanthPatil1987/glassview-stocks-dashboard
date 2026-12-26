@@ -28,7 +28,7 @@
     <div class="admin-header">
       <div>
         <h1>Subscribers &amp; Data Access</h1>
-        <p>Manage member status, monthly recurring revenue, and server-side GEX data configuration.</p>
+        <p>Manage member access, pricing visibility and the GEX data key.</p>
       </div>
     </div>
 
@@ -37,10 +37,18 @@
       <div class="glass stat"><small>Active</small><b id="sActive">&ndash;</b></div>
       <div class="glass stat"><small>Pending</small><b id="sPending">&ndash;</b></div>
       <div class="glass stat"><small>Canceled</small><b id="sCanceled">&ndash;</b></div>
-      <div class="glass stat"><small>Monthly revenue</small><b id="sMrr">&ndash;</b></div>
+      <div class="glass stat" data-commercial><small>Monthly revenue</small><b id="sMrr">&ndash;</b></div>
     </div>
 
     <div class="glass notice" id="notice" style="display:none" role="status"></div>
+
+    <div class="glass switch-card">
+      <div>
+        <b id="commercialLabel">Pricing and sign-up</b>
+        <p>Shows prices, plans, sign-up and checkout on the public site. Current members keep their access either way.</p>
+      </div>
+      <label class="switch"><input type="checkbox" role="switch" id="commercialSwitch" aria-labelledby="commercialLabel" disabled /><span id="commercialState">Checking&hellip;</span></label>
+    </div>
 
     <form class="glass add-form gex-form" id="gexForm" novalidate>
       <div class="field" style="margin:0">
@@ -55,18 +63,18 @@
     <form class="glass add-form" id="addForm" novalidate>
       <div class="field" style="margin:0"><label for="addEmail">Email</label><input class="input" id="addEmail" name="email" type="email" placeholder="member@firm.com" required /></div>
       <div class="field" style="margin:0"><label for="addName">Name</label><input class="input" id="addName" name="name" type="text" placeholder="Full name" /></div>
-      <div class="field" style="margin:0"><label for="addPlan">Plan</label>
+      <div class="field" style="margin:0" data-commercial><label for="addPlan">Plan</label>
         <select class="input" id="addPlan" name="plan"><option value="monthly">$29 / month</option><option value="yearly">$300 / year</option></select>
       </div>
       <div class="field" style="margin:0"><label for="addPw">Temporary password</label><input class="input" id="addPw" name="password" type="text" minlength="8" placeholder="Min 8 chars" required /></div>
-      <div class="field" style="margin:0"><label for="addPromo">Promo code</label><input class="input mono" id="addPromo" name="promo" type="text" placeholder="Optional" /></div>
+      <div class="field" style="margin:0" data-commercial><label for="addPromo">Promo code</label><input class="input mono" id="addPromo" name="promo" type="text" placeholder="Optional" /></div>
       <button class="btn btn-primary" type="submit">Add subscriber</button>
       <p class="msg" style="grid-column: 1 / -1; margin:0" role="status" aria-live="polite"></p>
     </form>
 
     <div class="glass table-card" role="region" aria-label="Subscribers table" tabindex="0">
       <table>
-        <thead><tr><th>Subscriber</th><th>Plan</th><th>Promo</th><th>Status</th><th>Source</th><th>Joined</th><th>Actions</th></tr></thead>
+        <thead><tr><th>Subscriber</th><th data-commercial>Plan</th><th data-commercial>Promo</th><th>Status</th><th>Source</th><th>Joined</th><th>Actions</th></tr></thead>
         <tbody id="rows"><tr><td colspan="7" style="color:var(--muted)">Loading&hellip;</td></tr></tbody>
       </table>
     </div>
@@ -87,10 +95,11 @@
       const data = await res.json();
       if (!res.ok && !data.users) { location.href = "/login?admin=1"; return; }
       if (data.error) { notice.style.display = ""; notice.textContent = data.error; }
-      else if (!data.stripe_enabled) {
+      else if (data.commercial && !data.stripe_enabled) {
         notice.style.display = "";
         notice.textContent = "Online payments are off until a Stripe key is added. New sign-ups wait as Pending; activate them here.";
       } else notice.style.display = "none";
+      showCommercial(data.commercial === true, !data.error);
       showGex(data.gex);
       const st = data.stats || {};
       document.getElementById("sTotal").textContent = st.total ?? 0;
@@ -108,8 +117,9 @@
         const who = document.createElement("td");
         who.innerHTML = `<b style="color:var(--ink)">${esc(u.name || u.email)}</b><br><span style="color:var(--muted);font-size:.8rem">${esc(u.email)}</span>`;
         tr.appendChild(who);
-        tr.appendChild(td(u.plan === "yearly" ? "$300 / yr" : "$29 / mo"));
-        tr.appendChild(td(u.promo || "—"));
+        [u.plan === "yearly" ? "$300 / yr" : "$29 / mo", u.promo || "—"].forEach((t) => {
+          const c = td(t); c.dataset.commercial = ""; tr.appendChild(c);
+        });
         const stCell = document.createElement("td");
         stCell.innerHTML = `<span class="pill ${esc(u.status)}">${esc(u.status)}</span>`;
         tr.appendChild(stCell);
@@ -134,6 +144,19 @@
         rows.appendChild(tr);
       });
     }
+
+    const sw = document.getElementById("commercialSwitch");
+    function showCommercial(on, ready = true) {
+      sw.checked = on; sw.disabled = !ready;
+      document.getElementById("commercialState").textContent = on ? "Shown" : "Hidden";
+      document.documentElement.classList.toggle("gv-commercial", on);
+    }
+    sw.addEventListener("change", async () => {
+      const on = sw.checked;
+      sw.disabled = true;
+      try { showCommercial((await GV.post("/api/admin", { action: "set_commercial", on })).commercial); await load(); }
+      catch (e) { showCommercial(!on); notice.style.display = ""; notice.textContent = e.message; }
+    });
 
     function showGex(g) {
       const el = document.getElementById("gexState");

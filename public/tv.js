@@ -12,7 +12,7 @@
     ["c3450", 34, 50, "rgba(14,165,233,0.18)", "rgba(249,115,22,0.18)", "Cloud 34/50"]];
   const LS = { get: (k, d) => { try { return JSON.parse(localStorage.getItem("gv.lc." + k)) ?? d; } catch { return d; } },
     set: (k, v) => localStorage.setItem("gv.lc." + k, JSON.stringify(v)) };
-  const vis = Object.assign({ ema9: false, ema21: true, ema50: true, ema200: true, vwap: true, c512: true, c3450: true, gex: true, gex2: false, ext: true }, LS.get("vis", {}));
+  const vis = Object.assign({ ema9: false, ema21: true, ema50: true, ema200: true, vwap: true, c512: true, c3450: true, gex: true, gex2: false, sweeps: true, ext: true }, LS.get("vis", {}));
   // Session VWAP: resets each trading day and uses regular-session bars (Yahoo sends no volume outside them).
   function vwapSeries(bars) {
     let day = null, pv = 0, vol = 0;
@@ -166,6 +166,7 @@ body.lc-fs{overflow:hidden}
     CLOUDS.forEach(([k, , , up, down]) => { const c = new Cloud(up, down); S.candles.attachPrimitive(c); S.clouds[k] = c; });
     S.shade = new Shade(); S.candles.attachPrimitive(S.shade);
     if (window.GVGex) { S.zones = new window.GVGex.Primitive(fmt); S.candles.attachPrimitive(S.zones); }
+    if (window.GVSweeps) { S.sweeps = new window.GVSweeps.Primitive(); S.candles.attachPrimitive(S.sweeps); }
     S.chart.subscribeCrosshairMove((p) => {
       const i = p && p.time != null ? S.bars.findIndex((b) => b.time === p.time) : -1;
       ohlc(i >= 0 ? i : S.bars.length - 1);
@@ -179,6 +180,7 @@ body.lc-fs{overflow:hidden}
     EMAS.forEach(([k]) => S.lines[k].applyOptions({ visible: !!vis[k] }));
     S.lines.vwap.applyOptions({ visible: !!vis.vwap && S.tf !== "1d" });
     CLOUDS.forEach(([k]) => { S.clouds[k].visible = !!vis[k]; S.clouds[k].req && S.clouds[k].req(); });
+    if (S.sweeps) S.sweeps.show(!!vis.sweeps);
     S.shade.visible = !!vis.ext; S.shade.req && S.shade.req();
     drawGex();
   }
@@ -209,6 +211,7 @@ body.lc-fs{overflow:hidden}
     }));
     CLOUDS.forEach(([k, f, s]) => { const a = E(f), c = E(s); S.clouds[k].setData(bars.map((b, i) => ({ f: a[i], s: c[i] }))); });
     S.shade.setData(bars.map((b) => b.ext));
+    if (S.sweeps) S.sweeps.setData(bars, Date.now() / 1000 + S.off);
     if (fit) {
       const n = { "1m": 240, "5m": 170, "10m": 150, "15m": 140, "1h": 140, "1d": 180 }[S.tf] || 150;
       S.chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, bars.length - n), to: bars.length + 6 });
@@ -238,7 +241,7 @@ body.lc-fs{overflow:hidden}
     } catch (e) { if (my === S.req) status(e.message); }
   }
   async function tail() {
-    if (!S.sym || !S.chart || document.hidden || !S.bars.length || S.hidden) return;
+    if (!S.sym || !S.chart || document.hidden || !S.bars.length || S.hidden || document.body.classList.contains("on-home")) return;
     const my = S.req;
     try {
       const { bars, state } = await fetchBars("tail");
@@ -275,7 +278,7 @@ body.lc-fs{overflow:hidden}
   function shell(sym, list) {
     const chips = list.map((s) => `<button class="chip${s === sym ? " on" : ""}" data-s="${s}">${s}</button>`).join("");
     const tfs = TFS.map(([k, l]) => `<button class="chip${k === S.tf ? " on" : ""}" data-tf="${k}">${l}</button>`).join("");
-    const tog = [...EMAS.map(([k, , , l]) => [k, l]), ["vwap", "VWAP"], ...CLOUDS.map((c) => [c[0], c[5]]), ["gex", "GEX Levels"], ["gex2", "Secondary GEX"], ["ext", "Pre/post shading"]]
+    const tog = [...EMAS.map(([k, , , l]) => [k, l]), ["vwap", "VWAP"], ...CLOUDS.map((c) => [c[0], c[5]]), ["gex", "GEX Levels"], ["gex2", "Secondary GEX"], ["sweeps", "Liquidity sweeps (LS)"], ["ext", "Pre/post shading"]]
       .map(([k, l]) => `<label class="chip"><input type="checkbox" data-v="${k}" ${vis[k] ? "checked" : ""}>${l}</label>`).join("");
     panel.innerHTML = `<div class="lcbar"><b>Live chart</b>${chips}<span class="sep"></span>${tfs}<span class="sp"></span>` +
       `<button class="chip" id="lcFit" title="Reset zoom to the latest bars">⟲ Reset zoom</button><button class="chip" id="lcFull" title="Full screen (or double-click the chart). Esc to close.">${panel.classList.contains("fs") ? "✕ Exit full screen" : "⛶ Full screen"}</button><button class="chip" id="lcHide">${S.hidden ? "Show chart" : "Hide chart"}</button></div>` +
@@ -318,6 +321,8 @@ body.lc-fs{overflow:hidden}
   function update() {
     const [page = "overview", arg] = location.hash.replace(/^#\/?/, "").split("/");
     let a = ""; try { a = arg ? decodeURIComponent(arg) : ""; } catch { a = ""; }
+    // Clicking a ticker always shows its live chart, even when "Hide chart" is on for the other pages.
+    S.hidden = page === "charts" && !!a && !/[\s,]/.test(a) ? false : LS.get("hidden", false);
     if (page === "charts") {
       let raw = a; if (!raw) { try { raw = JSON.parse(localStorage.getItem("cw.charts")) || ""; } catch { raw = ""; } }
       const list = String(raw || "SPY,QQQ,AAPL,NVDA,MSFT,TSLA").split(/[\s,]+/).map(clean).filter(Boolean).slice(0, 6);
