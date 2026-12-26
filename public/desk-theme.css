@@ -109,7 +109,7 @@ code {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--gv-nav-bg, rgba(255, 255, 255, 0.92));
   border-right: 1px solid var(--line);
   padding: 16px 12px;
   overflow-y: auto;
@@ -259,7 +259,7 @@ nav a .cmd {
   align-items: center;
   gap: 14px;
   padding: 11px 24px;
-  background: rgba(255, 255, 255, 0.9);
+  background: var(--gv-nav-bg, rgba(255, 255, 255, 0.9));
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--line);
@@ -271,7 +271,7 @@ nav a .cmd {
   flex: 1;
   max-width: 480px;
   gap: 8px;
-  background: #f6f8f8;
+  background: var(--gv-input-bg, #f6f8f8);
   border: 1px solid var(--line-2);
   border-radius: 9px;
   padding: 0 11px;
@@ -279,7 +279,7 @@ nav a .cmd {
 }
 
 .search:focus-within {
-  background: #ffffff;
+  background: var(--gv-input-focus, #ffffff);
   border-color: var(--accent);
   box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
 }
@@ -314,7 +314,7 @@ kbd {
   font: 11px var(--mono);
   color: var(--muted);
   border: 1px solid var(--line-2);
-  background: #ffffff;
+  background: var(--surface-solid, #ffffff);
   border-radius: 5px;
   padding: 1px 6px;
 }
@@ -333,7 +333,7 @@ kbd {
   font-weight: 600;
   font-size: 12px;
   color: var(--muted);
-  background: #f6f8f8;
+  background: var(--surface-muted, #f6f8f8);
   border: 1px solid var(--line);
   border-radius: 999px;
   padding: 4px 10px;
@@ -367,7 +367,7 @@ kbd {
 }
 
 .icon-btn {
-  background: #ffffff;
+  background: var(--surface-solid, #ffffff);
   border: 1px solid var(--line-2);
   color: var(--text);
   border-radius: 8px;
@@ -390,7 +390,7 @@ kbd {
   gap: 22px;
   overflow-x: auto;
   padding: 8px 24px;
-  background: rgba(255, 255, 255, 0.65);
+  background: var(--surface-glass, rgba(255, 255, 255, 0.65));
   border-bottom: 1px solid var(--line);
   font: 12px var(--mono);
   white-space: nowrap;
@@ -451,7 +451,7 @@ kbd {
 /* Controls */
 .btn {
   border: 1px solid var(--line-2);
-  background: #ffffff;
+  background: var(--surface-solid, #ffffff);
   color: var(--text);
   font: 600 13px "Inter", sans-serif;
   padding: 7px 14px;
@@ -464,7 +464,7 @@ kbd {
 }
 
 .btn:hover {
-  background: #f8fafb;
+  background: var(--surface-muted, #f8fafb);
   border-color: rgba(15, 23, 42, 0.28);
 }
 
@@ -489,7 +489,7 @@ kbd {
 }
 
 .input {
-  background: #ffffff;
+  background: var(--gv-input-bg, #ffffff);
   border: 1px solid var(--line-2);
   color: var(--text);
   border-radius: 8px;
@@ -509,7 +509,7 @@ kbd {
   border: 1px solid var(--line-2);
   border-radius: 8px;
   overflow: hidden;
-  background: #f1f5f5;
+  background: var(--gv-track, #f1f5f5);
 }
 
 .seg button {
@@ -522,8 +522,8 @@ kbd {
 }
 
 .seg button.on {
-  background: #ffffff;
-  color: var(--text);
+  background: var(--accent, #0f766e);
+  color: var(--on-acc, #ffffff);
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
 }
 
@@ -537,7 +537,7 @@ kbd {
   font: 600 12px var(--mono);
   padding: 5px 11px;
   border-radius: 999px;
-  background: #ffffff;
+  background: var(--surface-solid, #ffffff);
   color: var(--muted);
   border: 1px solid var(--line-2);
   cursor: pointer;
@@ -641,7 +641,7 @@ kbd {
 .badge.long { background: var(--up-bg); color: var(--up); border: 1px solid rgba(5, 150, 105, 0.28); }
 .badge.short { background: var(--dn-bg); color: var(--dn); border: 1px solid rgba(225, 29, 72, 0.28); }
 .badge.wait { background: var(--warn-bg); color: var(--warn); border: 1px solid rgba(217, 119, 6, 0.28); }
-.badge.none { background: #f1f5f5; color: var(--muted); border: 1px solid var(--line-2); }
+.badge.none { background: var(--surface-muted, #f1f5f5); color: var(--muted); border: 1px solid var(--line-2); }
 
 .levels { display: flex; gap: 22px; margin-left: auto; flex-wrap: wrap; }
 .levels .kpi .val { font-size: 18px; }
@@ -658,7 +658,7 @@ kbd {
 
 .chart-wrap { position: relative; }
 .chart-wrap .tool { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; }
-.chart-wrap .tool .btn { padding: 5px 10px; font-size: 12px; background: rgba(255, 255, 255, 0.92); }
+.chart-wrap .tool .btn { padding: 5px 10px; font-size: 12px; background: var(--surface-solid, rgba(255, 255, 255, 0.92)); }
 
 /* Tables */
 .table-wrap { overflow-x: auto; }
@@ -668,7 +668,7 @@ td, th { padding: 10px 12px; text-align: left; white-space: nowrap; border-botto
 th {
   position: sticky;
   top: 0;
-  background: #f4f7f7;
+  background: var(--gv-chrome-bg, #f4f7f7);
   color: var(--muted);
   font-weight: 700;
   font-size: 11px;
@@ -696,7 +696,7 @@ td .sym:hover { color: var(--accent); }
 
 .pill.BULL, .pill.L { background: var(--up-bg); color: var(--up); }
 .pill.BEAR, .pill.S { background: var(--dn-bg); color: var(--dn); }
-.pill.MIX, .pill.n { background: #f1f5f5; color: var(--muted); }
+.pill.MIX, .pill.n { background: var(--surface-muted, #f1f5f5); color: var(--muted); }
 .pill.TESTING { background: var(--warn-bg); color: var(--warn); }
 .pill.HELD, .pill.REJECTED { background: rgba(29, 78, 216, 0.08); color: #1d4ed8; }
 .pill.APPROACHING { background: rgba(15, 118, 110, 0.1); color: var(--accent); }
@@ -742,7 +742,7 @@ td .sym:hover { color: var(--accent); }
 .error { border-color: rgba(225, 29, 72, 0.35); background: var(--dn-bg); color: var(--dn); }
 
 .skel {
-  background: linear-gradient(90deg, #eef2f2 0%, #f8fafa 50%, #eef2f2 100%);
+  background: linear-gradient(90deg, var(--gv-track, #eef2f2) 0%, var(--surface-muted, #f8fafa) 50%, var(--gv-track, #eef2f2) 100%);
   background-size: 200% 100%;
   animation: gv-shimmer 1.3s infinite linear;
   border-radius: 8px;
@@ -771,7 +771,7 @@ td .sym:hover { color: var(--accent); }
 }
 
 dialog {
-  background: #ffffff;
+  background: var(--surface-solid, #ffffff);
   color: var(--text);
   border: 1px solid var(--line-2);
   border-radius: var(--radius);
@@ -786,7 +786,7 @@ dialog::backdrop {
 }
 
 dialog h3 { margin: 0 0 6px; }
-dialog input { width: 100%; margin: 12px 0; background: #fbfcfc; border: 1px solid var(--line-2); color: var(--text); padding: 9px 10px; border-radius: 8px; font: inherit; }
+dialog input { width: 100%; margin: 12px 0; background: var(--gv-input-bg, #fbfcfc); border: 1px solid var(--line-2); color: var(--text); padding: 9px 10px; border-radius: 8px; font: inherit; }
 
 .row { display: flex; gap: 8px; align-items: center; }
 .row.end { justify-content: flex-end; }

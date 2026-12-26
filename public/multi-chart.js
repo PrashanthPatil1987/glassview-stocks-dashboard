@@ -30,7 +30,7 @@
         return {
           tickers: parsed.tickers.map(cleanSym).filter(Boolean).slice(0, MAX_CHARTS),
           layout: [1, 2, 4, 6].includes(parsed.layout) ? parsed.layout : 6,
-          tf: ["1m", "5m", "15m", "1h", "1d"].includes(parsed.tf) ? parsed.tf : "5m",
+          tf: ["1m", "5m", "10m", "15m", "1h", "1d"].includes(parsed.tf) ? parsed.tf : "5m",
           perTf: parsed.perTf || {},
           show: Object.assign(
             { cloud512: true, cloud3450: true, ema21: true, ema50: true, ema10: false, ema200: false, levels: true, ext: true, volume: true },
@@ -167,6 +167,22 @@
     }
   }
 
+  // Snapshot levels can be days old: drop any that sit far from where price trades now.
+  function nearLevel(v, px) {
+    return v > 0 && (!(px > 0) || Math.abs(v - px) / px <= 0.06);
+  }
+
+  function liveLevels(q, px) {
+    const pick = (v) => (nearLevel(v, px) ? v : null);
+    return {
+      levels: {
+        s1: pick(q.levels?.s1) && !(px > 0 && q.levels.s1 > px * 1.005) ? q.levels.s1 : null,
+        r1: pick(q.levels?.r1) && !(px > 0 && q.levels.r1 < px * 0.995) ? q.levels.r1 : null,
+      },
+      oi: { call_wall: pick(q.oi?.call_wall), put_wall: pick(q.oi?.put_wall), max_pain: pick(q.oi?.max_pain) },
+    };
+  }
+
   function levelSpecs(q) {
     const P = window.GVChart.getPalette();
     const out = [];
@@ -206,10 +222,21 @@
       }
     }
 
+    const lastPx = entry.price ?? entry.bars[entry.bars.length - 1]?.close ?? q.price;
+    const lv = liveLevels(q, lastPx);
+    const foot = tile.querySelector(".mc-tile-foot");
+    if (foot) {
+      const f = (v) => (v ? "$" + Number(v).toFixed(2) : "--");
+      foot.innerHTML =
+        `<span class="s">S1 ${f(lv.levels.s1)}</span>` +
+        `<span>${lv.oi.max_pain ? "MP " + f(lv.oi.max_pain) : tf.toUpperCase()}</span>` +
+        `<span class="r">R1 ${f(lv.levels.r1)}</span>`;
+    }
+
     const meta = window.GVChart.renderCandles(canvas, {
       symbol: sym,
       bars: entry.bars,
-      levels: levelSpecs(q),
+      levels: levelSpecs(lv),
       show: mcState.show,
       compact: !isMax && mcState.layout >= 6,
       hoverIdx,
@@ -232,8 +259,79 @@
         `<span>L <b>${window.GVChart.fmtPrice(b.low)}</b></span>` +
         `<span>C <b class="${up ? "up" : "down"}">${window.GVChart.fmtPrice(b.close)}</b></span>` +
         `<span class="${ch >= 0 ? "up" : "down"}">${ch >= 0 ? "+" : ""}${ch.toFixed(2)}%</span>` +
-        `<span>Vol <b>${window.GVChart.fmtVol(b.volume)}</b></span>`;
+        `<span>Vol <b>${b.volume > 0 ? window.GVChart.fmtVol(b.volume) : b.ext ? "ext" : "--"}</b></span>`;
     }
+  }
+
+  // Put `sym` where `target` sits and shift the rest along; saved for next visit.
+  function moveTicker(sym, target) {
+    if (!sym || !target || sym === target) return;
+    const list = mcState.tickers.filter((t) => t !== sym);
+    const at = list.indexOf(target);
+    const from = mcState.tickers.indexOf(sym);
+    const to = mcState.tickers.indexOf(target);
+    list.splice(from < to ? at + 1 : at, 0, sym);
+    mcState.tickers = list;
+    saveCfg();
+    if (mcState.active && mcState.container) render(mcState.container);
+  }
+
+  // Drag a tile by its header (mouse, pen or touch) and drop it on another tile.
+  function wireDrag(container) {
+    const grid = container.querySelector("#mcGrid");
+    if (!grid) return;
+    let drag = null;
+    const tileAt = (x, y) => {
+      const el = document.elementFromPoint(x, y);
+      return el && el.closest ? el.closest(".mc-tile") : null;
+    };
+    const clear = () => grid.querySelectorAll(".mc-drop-target").forEach((t) => t.classList.remove("mc-drop-target"));
+    grid.querySelectorAll(".mc-tile-head").forEach((head) => {
+      head.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0 || mcState.maximized || mcState.layout < 2) return;
+        if (e.target.closest("button, select, input, a")) return;
+        const tile = head.closest(".mc-tile");
+        drag = { sym: tile.dataset.mcSym, tile, x: e.clientX, y: e.clientY, moved: false, id: e.pointerId };
+        head.setPointerCapture(e.pointerId);
+      });
+      head.addEventListener("pointermove", (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const dx = e.clientX - drag.x;
+        const dy = e.clientY - drag.y;
+        if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+        if (!drag.moved) {
+          drag.moved = true;
+          drag.tile.classList.add("mc-dragging");
+          grid.classList.add("mc-drag-active");
+        }
+        drag.tile.style.transform = `translate(${dx}px, ${dy}px)`;
+        drag.tile.style.pointerEvents = "none";
+        const over = tileAt(e.clientX, e.clientY);
+        clear();
+        if (over && over !== drag.tile) over.classList.add("mc-drop-target");
+        drag.tile.style.pointerEvents = "";
+        e.preventDefault();
+      });
+      const end = (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const d = drag;
+        drag = null;
+        clear();
+        grid.classList.remove("mc-drag-active");
+        if (!d.moved) return;
+        d.tile.style.pointerEvents = "none";
+        const over = e.type === "pointerup" ? tileAt(e.clientX, e.clientY) : null;
+        d.tile.style.pointerEvents = "";
+        d.tile.style.transform = "";
+        d.tile.classList.remove("mc-dragging");
+        if (over && over !== d.tile) {
+          moveTicker(d.sym, over.dataset.mcSym);
+          showToast(`Moved ${d.sym}. Layout saved.`);
+        }
+      };
+      head.addEventListener("pointerup", end);
+      head.addEventListener("pointercancel", end);
+    });
   }
 
   function renderAllTiles() {
@@ -316,7 +414,7 @@
                 .join("")}
             </div>
             <div class="mc-seg" role="group" aria-label="Global timeframe">
-              ${["1m", "5m", "15m", "1h", "1d"]
+              ${["1m", "5m", "10m", "15m", "1h", "1d"]
                 .map((tf) => `<button type="button" data-mc-tf="${tf}" class="${mcState.tf === tf ? "active" : ""}">${tf === "1h" ? "1H" : tf === "1d" ? "1D" : tf}</button>`)
                 .join("")}
             </div>
@@ -365,6 +463,7 @@
                   <article class="mc-tile${isMax ? " maximized" : ""}" data-mc-sym="${sym}">
                     <div class="mc-tile-head">
                       <div class="mc-tile-id">
+                        <span class="mc-drag" data-mc-drag="${sym}" title="Drag to move ${sym}" aria-hidden="true">&#x283F;</span>
                         <span class="mc-tile-sym">${sym}</span>
                         <span class="mc-tile-price">$${Number(q.price).toFixed(2)}</span>
                         <span class="mc-tile-chg ${pos ? "pos" : "neg"}">${pos ? "+" : ""}${Number(chg).toFixed(2)}%</span>
@@ -372,7 +471,7 @@
                       </div>
                       <div class="mc-tile-controls">
                         <select class="mc-tf-sel" data-mc-tile-tf="${sym}" aria-label="${sym} timeframe">
-                          ${["1m", "5m", "15m", "1h", "1d"].map((t) => `<option value="${t}" ${t === tf ? "selected" : ""}>${t === "1h" ? "1H" : t === "1d" ? "1D" : t}</option>`).join("")}
+                          ${["1m", "5m", "10m", "15m", "1h", "1d"].map((t) => `<option value="${t}" ${t === tf ? "selected" : ""}>${t === "1h" ? "1H" : t === "1d" ? "1D" : t}</option>`).join("")}
                         </select>
                         <button type="button" class="mc-icon-btn" data-mc-detail="${sym}" title="Open deep dive modal" aria-label="Deep dive ${sym}">&#x2197;</button>
                         <button type="button" class="mc-icon-btn" data-mc-max="${sym}" title="${isMax ? "Restore grid" : "Maximize chart"}" aria-label="Maximize ${sym}">${isMax ? "&#x2750;" : "&#x26F6;"}</button>
@@ -466,6 +565,8 @@
         tryFetchLiveBars(sym, sel.value);
       });
     });
+
+    wireDrag(container);
 
     container.querySelectorAll("[data-mc-remove]").forEach((btn) => {
       btn.addEventListener("click", () => removeTicker(btn.dataset.mcRemove));

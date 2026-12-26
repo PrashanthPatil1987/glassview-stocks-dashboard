@@ -107,7 +107,7 @@
     trendShape = "auto",
   } = {}) {
     const rng = mulberry32(hashStr(`${symbol}:${tf}:${Math.round(price * 100)}`));
-    const tfVol = { "1m": 0.0014, "5m": 0.0022, "15m": 0.0036, "1h": 0.0062, "1d": 0.0145 }[tf] || 0.0025;
+    const tfVol = { "1m": 0.0014, "5m": 0.0022, "10m": 0.0029, "15m": 0.0036, "1h": 0.0062, "1d": 0.0145 }[tf] || 0.0025;
     const baseVol = volatility || tfVol;
     const isDaily = tf === "1d";
 
@@ -173,7 +173,7 @@
     const bars = [];
 
     const nowSec = Math.floor(new Date("2026-12-24T16:35:00-05:00").getTime() / 1000);
-    const stepSec = { "1m": 60, "5m": 300, "15m": 900, "1h": 3600, "1d": 86400 }[tf] || 300;
+    const stepSec = { "1m": 60, "5m": 300, "10m": 600, "15m": 900, "1h": 3600, "1d": 86400 }[tf] || 300;
     const baseTime = nowSec - (count - 1) * stepSec;
 
     // Generate timestamps and OHLC

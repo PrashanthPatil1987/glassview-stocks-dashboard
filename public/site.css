@@ -239,7 +239,7 @@ textarea {
 }
 
 .btn:hover:not(:disabled) {
-  background: #f8fafb;
+  background: var(--surface-muted, #f8fafb);
   border-color: var(--line-strong);
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
 }
@@ -359,7 +359,7 @@ textarea {
   justify-content: space-between;
   gap: 12px;
   padding: 11px 16px;
-  background: #f8fafb;
+  background: var(--surface-muted, #f8fafb);
   border-bottom: 1px solid var(--line);
 }
 
@@ -379,7 +379,7 @@ textarea {
   font-family: var(--font-mono);
   font-size: 0.72rem;
   color: var(--muted);
-  background: #ffffff;
+  background: var(--surface-solid, #ffffff);
   border: 1px solid var(--line);
   padding: 3px 12px;
   border-radius: 999px;
@@ -473,7 +473,7 @@ textarea {
   height: 235px;
   border-radius: 10px;
   border: 1px solid var(--line);
-  background: #fbfcfc;
+  background: var(--surface-muted, #fbfcfc);
   position: relative;
   overflow: hidden;
 }
@@ -509,7 +509,7 @@ textarea {
 
 .mock-side {
   padding: 18px 20px;
-  background: #fafbfb;
+  background: var(--surface-muted, #fafbfb);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1408,7 +1408,7 @@ th {
   text-transform: uppercase;
   letter-spacing: 0.06em;
   padding: 12px 16px;
-  background: #f8fafb;
+  background: var(--surface-muted, #f8fafb);
   border-bottom: 1px solid var(--line);
   white-space: nowrap;
 }

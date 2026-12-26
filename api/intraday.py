@@ -2,7 +2,7 @@
 
 Query params:
   symbol   ticker, e.g. AAPL
-  tf       one of 1m, 5m, 15m, 1h, 1d (default 5m)
+  tf       one of 1m, 5m, 10m, 15m, 1h, 1d (default 5m); 10m is built from 5m bars
   mode     "full" (history for indicators) or "tail" (latest bars only, for polling)
 """
 
@@ -22,6 +22,7 @@ from urllib.parse import parse_qs, quote, urlparse
 TIMEFRAMES = {
     "1m": ("1m", "5d", "1d"),
     "5m": ("5m", "1mo", "1d"),
+    "10m": ("5m", "1mo", "1d"),  # Yahoo has no 10m interval: fetched as 5m, merged below
     "15m": ("15m", "1mo", "5d"),
     "1h": ("60m", "6mo", "5d"),
     "1d": ("1d", "2y", "5d"),
@@ -29,6 +30,37 @@ TIMEFRAMES = {
 SYMBOL_RE = re.compile(r"^[A-Z0-9.\-^=]{1,15}$")
 YAHOO_HOSTS = ("query1.finance.yahoo.com", "query2.finance.yahoo.com")
 HEADERS = {"User-Agent": "Mozilla/5.0"}  # Yahoo 429s most fuller UA strings
+
+
+def aggregate(bars: list, seconds: int) -> list:
+    """Merge bars into fixed buckets (aligned to the epoch, so 9:30 ET starts a bucket)."""
+    out: list = []
+    for t, o, h, l, c, v in bars:
+        b = t - (t % seconds)
+        if out and out[-1][0] == b:
+            cur = out[-1]
+            cur[2] = max(cur[2], h)
+            cur[3] = min(cur[3], l)
+            cur[4] = c
+            cur[5] += v
+        else:
+            out.append([b, o, h, l, c, v])
+    return out
+
+
+def session_prev_close(bars: list, gmtoffset: int, tf: str):
+    """Close of the previous trading day's regular session, from the bars themselves."""
+    if len(bars) < 2:
+        return None
+    if tf == "1d":
+        return bars[-2][4]
+    day = lambda t: (t + gmtoffset) // 86400
+    mins = lambda t: ((t + gmtoffset) % 86400) // 60
+    last_day = day(bars[-1][0])
+    for t, _o, _h, _l, c, _v in reversed(bars):
+        if day(t) < last_day and 570 <= mins(t) < 960:  # 9:30 to 16:00 exchange time
+            return c
+    return None
 
 
 def fetch_bars(symbol: str, tf: str, mode: str) -> dict:
@@ -67,8 +99,19 @@ def fetch_bars(symbol: str, tf: str, mode: str) -> dict:
         v = (q.get("volume") or [0] * len(ts))[i] or 0
         bars.append([t, round(o, 4), round(h, 4), round(l, 4), round(c, 4), int(v)])
 
+    if tf == "10m":
+        bars = aggregate(bars, 600)
+
     period = meta.get("currentTradingPeriod") or {}
     regular = period.get("regular") or {}
+    gmtoffset = regular.get("gmtoffset", meta.get("gmtoffset", -18000))
+    prev_close = None
+    if mode == "tail" and tf != "1d":
+        prev_close = meta.get("chartPreviousClose") or meta.get("previousClose")
+    if prev_close is None:
+        prev_close = session_prev_close(bars, gmtoffset, tf)
+    if prev_close is None:
+        prev_close = meta.get("previousClose") or meta.get("chartPreviousClose")
     now = time.time()
     state = "CLOSED"
     for name, key in (("PRE", "pre"), ("REGULAR", "regular"), ("POST", "post")):
@@ -79,9 +122,9 @@ def fetch_bars(symbol: str, tf: str, mode: str) -> dict:
         "symbol": symbol,
         "tf": tf,
         "mode": mode,
-        "gmtoffset": regular.get("gmtoffset", meta.get("gmtoffset", -18000)),
+        "gmtoffset": gmtoffset,
         "price": meta.get("regularMarketPrice"),
-        "prev_close": meta.get("chartPreviousClose") or meta.get("previousClose"),
+        "prev_close": prev_close,
         "market_state": state,
         "fetched_at": int(time.time()),
         "bars": bars,  # [unix_ts, open, high, low, close, volume]

@@ -45,7 +45,7 @@
   padding: 3px 10px;
   border-radius: 999px;
   border: 1px solid var(--glass-border, rgba(15, 23, 42, 0.1));
-  background: #f6f8f9;
+  background: var(--surface-muted, #f6f8f9);
   color: var(--text-secondary, #475569);
   white-space: nowrap;
 }
@@ -72,7 +72,7 @@
 .lc-status.live.idle {
   color: #475569;
   border-color: rgba(15, 23, 42, 0.12);
-  background: #f1f5f9;
+  background: var(--surface-muted, #f1f5f9);
 }
 
 .lc-status.live.idle .lc-pulse {
@@ -125,7 +125,7 @@
   display: inline-flex;
   padding: 3px;
   border-radius: 9px;
-  background: #f1f5f5;
+  background: var(--surface-muted, #f1f5f5);
   border: 1px solid rgba(15, 23, 42, 0.08);
 }
 
@@ -157,7 +157,7 @@
   height: 30px;
   border-radius: 8px;
   border: 1px solid rgba(15, 23, 42, 0.12);
-  background: #ffffff;
+  background: var(--surface-solid, #ffffff);
   color: #334155;
   cursor: pointer;
   display: grid;
@@ -167,7 +167,7 @@
 
 .lc-icon-btn:hover {
   color: #0f172a;
-  background: #f8fafb;
+  background: var(--surface-muted, #f8fafb);
   border-color: rgba(15, 23, 42, 0.24);
 }
 
@@ -208,7 +208,7 @@
   height: 410px;
   border-radius: 10px;
   border: 1px solid rgba(15, 23, 42, 0.08);
-  background: #fbfcfc;
+  background: var(--surface-muted, #fbfcfc);
   overflow: hidden;
 }
 
@@ -245,7 +245,7 @@
   font-size: 0.72rem;
   font-weight: 600;
   border-radius: 7px;
-  background: #f6f8f8;
+  background: var(--surface-muted, #f6f8f8);
   border: 1px solid rgba(15, 23, 42, 0.09);
   display: inline-flex;
   align-items: center;

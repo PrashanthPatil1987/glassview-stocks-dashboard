@@ -5,8 +5,8 @@
   const MARKET = ["SPY", "QQQ", "IWM", "DIA"];
   const TICKER_PAGES = ["analyze", "daytrade", "news", "catalysts", "insiders"];
   const MARKET_PAGES = ["overview", "breadth", "sectors", "stockbee"];
-  const TFS = [["1m", "1m"], ["5m", "5m"], ["15m", "15m"], ["1h", "1h"], ["1d", "1D"]];
-  const POLL = { "1m": 10000, "5m": 15000, "15m": 15000, "1h": 30000, "1d": 60000 };
+  const TFS = [["1m", "1m"], ["5m", "5m"], ["10m", "10m"], ["15m", "15m"], ["1h", "1h"], ["1d", "1D"]];
+  const POLL = { "1m": 10000, "5m": 15000, "10m": 15000, "15m": 15000, "1h": 30000, "1d": 60000 };
   const EMAS = [["ema9", 9, "#0284c7", "EMA 9"], ["ema21", 21, "#d97706", "EMA 21"], ["ema50", 50, "#7c3aed", "EMA 50"], ["ema200", 200, "#e11d48", "EMA 200"]];
   const CLOUDS = [["c512", 5, 12, "rgba(16,185,129,0.22)", "rgba(244,63,94,0.2)", "Cloud 5/12"],
     ["c3450", 34, 50, "rgba(14,165,233,0.18)", "rgba(249,115,22,0.18)", "Cloud 34/50"]];
@@ -21,12 +21,12 @@
 #tvPanel .chip.on{background:#0f766e;color:#fff;border-color:#0f766e}
 #tvPanel .chip input{margin:0 5px 0 0;vertical-align:-1px}
 #tvPanel .sep{width:1px;height:18px;background:rgba(15,23,42,.12);margin:0 4px}
-#tvPanel .lcbox{position:relative;height:560px;border-radius:14px;overflow:hidden;border:1px solid rgba(15,23,42,.09);background:#fbfcfc;box-shadow:0 1px 2px rgba(15,23,42,.04),0 10px 24px -16px rgba(15,23,42,.14)}
+#tvPanel .lcbox{position:relative;height:560px;border-radius:14px;overflow:hidden;border:1px solid var(--line,rgba(15,23,42,.09));background:var(--gv-chart-bg,#fbfcfc);box-shadow:0 1px 2px rgba(15,23,42,.04),0 10px 24px -16px rgba(15,23,42,.14)}
 #tvPanel .lcchart{position:absolute;inset:0}
-#tvPanel .lcohlc{position:absolute;left:12px;top:8px;z-index:3;font-size:12px;display:flex;gap:10px;flex-wrap:wrap;pointer-events:none;color:#475569}
+#tvPanel .lcohlc{position:absolute;left:12px;top:8px;z-index:3;font-size:12px;display:flex;gap:10px;flex-wrap:wrap;pointer-events:none;color:var(--muted,#475569)}
 #tvPanel .lcohlc .up{color:#047857}#tvPanel .lcohlc .down{color:#be123c}
 #tvPanel .lcstat{position:absolute;left:12px;top:28px;z-index:3;font-size:11px;opacity:.75;pointer-events:none}
-#tvPanel.fs{position:fixed;inset:0;z-index:1000;max-width:none;margin:0;padding:12px 16px;background:#f2f5f5;color:#0f172a;overflow:auto}
+#tvPanel.fs{position:fixed;inset:0;z-index:1000;max-width:none;margin:0;padding:12px 16px;background:var(--bg,#f2f5f5);color:var(--text,#0f172a);overflow:auto}
 #tvPanel.fs .lcbox{height:calc(100vh - 130px)}
 body.lc-fs{overflow:hidden}
 #tvPanel .lcnote{font-size:11px;opacity:.6;margin-top:6px}
@@ -164,7 +164,7 @@ body.lc-fs{overflow:hidden}
     const d = new Date(b.time * 1000), when = S.tf === "1d" ? d.toISOString().slice(0, 10) : `${d.toISOString().slice(5, 10)} ${d.toISOString().slice(11, 16)} ET`;
     const sess = S.tf === "1d" ? "" : b.ext ? (d.getUTCHours() < 12 ? " · Pre-market" : " · Post-market") : "";
     el.innerHTML = `<b>${S.sym}</b><span>${when}${sess}</span><span>O ${fmt(b.open)}</span><span>H ${fmt(b.high)}</span><span>L ${fmt(b.low)}</span>` +
-      `<span class="${b.close >= b.open ? "up" : "down"}">C ${fmt(b.close)}</span><span class="${ch >= 0 ? "up" : "down"}">${ch >= 0 ? "+" : ""}${ch.toFixed(2)}%</span><span>Vol ${kfmt(b.volume)}</span>`;
+      `<span class="${b.close >= b.open ? "up" : "down"}">C ${fmt(b.close)}</span><span class="${ch >= 0 ? "up" : "down"}">${ch >= 0 ? "+" : ""}${ch.toFixed(2)}%</span><span>Vol ${b.volume > 0 ? kfmt(b.volume) : "--"}</span>`;
   }
 
   function paint(fit) {
@@ -176,7 +176,7 @@ body.lc-fs{overflow:hidden}
     CLOUDS.forEach(([k, f, s]) => { const a = E(f), c = E(s); S.clouds[k].setData(bars.map((b, i) => ({ f: a[i], s: c[i] }))); });
     S.shade.setData(bars.map((b) => b.ext));
     if (fit) {
-      const n = { "1m": 240, "5m": 170, "15m": 140, "1h": 140, "1d": 180 }[S.tf] || 150;
+      const n = { "1m": 240, "5m": 170, "10m": 150, "15m": 140, "1h": 140, "1d": 180 }[S.tf] || 150;
       S.chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, bars.length - n), to: bars.length + 6 });
     }
     ohlc(bars.length - 1);
