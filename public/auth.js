@@ -40,6 +40,14 @@ window.GV = {
   },
 };
 
+// Prices, plans and sign-up links are marked data-commercial and stay hidden until the admin switches them on.
+if (document.querySelector("[data-commercial]") && location.pathname.replace(/\.html$/, "") !== "/admin") {
+  GV.session().then((s) => {
+    document.documentElement.classList.toggle("gv-commercial", s.commercial === true);
+    if (s.commercial && location.hash === "#pricing") document.getElementById("pricing")?.scrollIntoView();
+  }).catch(() => {});
+}
+
 // Make every page installable as an app (manifest, icons, offline worker).
 (() => {
   const head = document.head;
@@ -61,31 +69,19 @@ window.GV = {
   }
 })();
 
-// One app: link the dashboard and the trading desk to each other.
+// One app: the dashboard links to the tile menu on the Desk.
 (() => {
   const run = () => {
     const path = location.pathname.replace(/\.html$/, "");
-    if (path === "/desk") {
-      const nav = document.getElementById("nav");
-      if (!nav || document.getElementById("gvApps")) return;
-      const el = document.createElement("nav");
-      el.id = "gvApps";
-      el.innerHTML = '<div class="group">Glassview</div><a href="/dashboard"><span class="ic">◧</span>Glassview 20 &amp; Momentum</a>';
-      nav.parentNode.insertBefore(el, nav);
-      return;
-    }
     if (path !== "/dashboard") return;
-    const shell = document.querySelector(".app-shell");
-    if (!shell || document.getElementById("gvApps")) return;
-    const links = [["overview", "Market overview"], ["charts", "Charts"], ["analyze", "Analyze"], ["daytrade", "Day-trade plan"],
-      ["snapshot", "GEX scanner"], ["buyzone", "Buy zone"], ["sellzone", "Sell zone"], ["longpicks", "Long picks"],
-      ["news", "News"], ["catalysts", "Catalysts"], ["leaders", "Leaderboard"], ["learn", "Learning board"]];
-    const el = document.createElement("nav");
-    el.id = "gvApps";
-    el.setAttribute("aria-label", "Glassview sections");
-    el.innerHTML = '<a class="on" href="/dashboard">Glassview 20 &amp; Momentum</a><span class="gv-suite-sep" aria-hidden="true"></span><b>Desk</b>' +
-      links.map(([id, label]) => `<a href="/desk#/${id}">${label}</a>`).join("");
-    shell.insertBefore(el, shell.firstChild);
+    const head = document.querySelector(".topbar-head");
+    if (!head || document.getElementById("gvMenu")) return;
+    const el = document.createElement("a");
+    el.id = "gvMenu";
+    el.className = "btn-glass-secondary";
+    el.href = "/desk#/home";
+    el.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Menu';
+    head.insertBefore(el, head.firstChild);
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
 })();

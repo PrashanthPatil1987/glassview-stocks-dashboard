@@ -37,6 +37,8 @@
       const plan = (s.plans[s.session.plan] || {}).label || "";
       if (s.session.status === "canceled") {
         text.textContent = "Your subscription is no longer active. Contact the Glassview team to reactivate it.";
+      } else if (!s.commercial) {
+        text.textContent = "Your account is waiting for activation by the Glassview team. This page opens your dashboard as soon as it's ready.";
       } else if (s.stripe_enabled) {
         text.textContent = `Your account is created on the ${plan} plan. Finish checkout to unlock the dashboard.`;
         payBtn.style.display = "";

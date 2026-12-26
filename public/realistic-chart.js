@@ -287,6 +287,7 @@
       show = { ema10: true, ema21: true, ema50: true, ema200: true, cloud512: true, cloud89: false, cloud3450: true, levels: true, ext: true, volume: true },
       compact = false,
       hoverIdx = null,
+      sweeps = [], // from GVSweeps.find()
       watermark = null,
       priceFormatter = fmtPrice,
       view = null, // { count, offset }: bars shown and bars hidden on the right (zoom and pan)
@@ -364,7 +365,9 @@
     }
     const span = Math.max(0.01, maxP - minP);
     minP -= span * (show.volume ? 0.22 : 0.08);
-    maxP += span * 0.08;
+    // Leave room for an "LS" mark above the highest candle or below the lowest one
+    const marked = sweeps.some((s) => s.i >= startIdx && s.i <= endIdx);
+    maxP += span * (marked ? 0.16 : 0.08);
 
     const barStep = plotW / Math.max(1, shownCount + (compact ? 2 : 3));
     const xFor = (i) => pad.left + (i - startIdx + 0.5) * barStep;
@@ -589,6 +592,11 @@
 
     if (gexItems.length) {
       window.GVGex.drawAll(ctx, gexItems, { x0: pad.left, x1: pad.left + plotW, fmt: priceFormatter, compact, theme: P.theme });
+    }
+
+    // Liquidity sweeps ("LS" marks), shared with the live charts
+    if (sweeps.length && window.GVSweeps) {
+      window.GVSweeps.draw(ctx, bars, sweeps, { x: xFor, y: yFor, from: startIdx, to: endIdx, compact, dark: P.theme !== "ivory" });
     }
 
     // Draw level pill badges ABOVE candles for razor-sharp legibility

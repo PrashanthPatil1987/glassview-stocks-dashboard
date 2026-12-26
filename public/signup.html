@@ -24,7 +24,12 @@
   </nav>
 
   <main class="auth">
-    <form class="glass auth-card wide" id="signupForm" novalidate>
+    <div class="glass auth-card" data-not-commercial>
+      <h1>Sign-up is closed</h1>
+      <p class="muted">New accounts aren't open right now. Members can still log in.</p>
+      <a class="btn btn-primary btn-block" href="/login">Log in</a>
+    </div>
+    <form class="glass auth-card wide" id="signupForm" data-commercial novalidate>
       <div class="auth-eyebrow">Glassview Pro</div>
       <h1>Create your account</h1>
       <p class="muted">Live charts, EMA Clouds, GEX Levels, daily newsletter, weekly picks and trade setups with entry and exit plans.</p>

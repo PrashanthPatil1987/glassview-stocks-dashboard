@@ -26,6 +26,7 @@ from typing import Any
 
 COOKIE = "gv_session"
 GEX_KEY_NAME = "settings:gex_key"
+COMMERCIAL_NAME = "settings:commercial"
 SESSION_TTL = 7 * 24 * 3600
 EMAIL_RE = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,190}\.[A-Za-z]{2,}$")
 
@@ -165,6 +166,15 @@ def list_users() -> list[dict[str, Any]]:
 
 def user_claims(user: dict[str, Any]) -> dict[str, Any]:
     return {"sub": user["email"], "role": "subscriber", "status": user.get("status", "pending"), "plan": user.get("plan")}
+
+
+# ---------------- commercial switch (Admin > Pricing and sign-up) ----------------
+def commercial_on() -> bool:
+    """Whether pricing, plans, sign-up and checkout are offered. Off unless the admin has switched it on."""
+    try:
+        return kv("GET", COMMERCIAL_NAME) == "1"
+    except (RuntimeError, OSError):
+        return False
 
 
 # ---------------- Stripe (REST, no SDK) ----------------

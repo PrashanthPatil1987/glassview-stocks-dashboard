@@ -380,15 +380,6 @@ textarea.input:focus {
 }
 
 /* Dashboard overrides */
-#gvApps {
-  background: var(--surface) !important;
-  border-color: var(--glass-border) !important;
-}
-
-#gvApps a:hover {
-  background: var(--gv-row-hover) !important;
-}
-
 .mode-tablist,
 .view-toggle {
   background: var(--gv-track) !important;
@@ -640,11 +631,6 @@ tbody tr:hover {
 }
 
 /* Desk overrides */
-.side {
-  background: var(--surface) !important;
-  border-right-color: var(--line) !important;
-}
-
 nav a:hover {
   background: var(--gv-row-hover) !important;
 }

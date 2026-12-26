@@ -113,6 +113,10 @@ import leaders as _leaders  # noqa: E402
 D.COMMANDS["leaders"] = (lambda a: _leaders.compute(A.kv), False)
 D.TTL["leaders"] = 600
 
+import sweeps as _sweeps  # noqa: E402
+
+_sweeps.install()
+
 import catalysts as _catalysts  # noqa: E402
 
 D.COMMANDS["catalyst-cards"] = (lambda a: _catalysts.compute((a.get("ticker") or "").upper() or None), False)

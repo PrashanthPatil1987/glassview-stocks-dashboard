@@ -4,6 +4,7 @@ GET                                         -> list subscribers + stats
 POST {action:"add", email, name, plan, password, promo}   -> add an active subscriber
 POST {action:"set_status", email, status}   -> active | pending | canceled
 POST {action:"delete", email}
+POST {action:"set_commercial", on}         -> show or hide pricing, plans, sign-up and checkout
 POST {action:"set_gex_key", key} / {action:"clear_gex_key"}   -> GEX data key, stored server-side only
 """
 
@@ -69,6 +70,7 @@ class handler(BaseHTTPRequestHandler):
         self._send(
             {
                 "gex": gex_status(),
+                "commercial": A.commercial_on(),
                 "users": users,
                 "stats": dict(stats, total=len(users), mrr=round(mrr, 2)),
                 "stripe_enabled": bool(os.environ.get("STRIPE_SECRET_KEY")),
@@ -86,6 +88,10 @@ class handler(BaseHTTPRequestHandler):
         email = str(body.get("email", "")).strip().lower()
         action = body.get("action")
         try:
+            if action == "set_commercial":
+                on = body.get("on") is True
+                A.kv("SET", A.COMMERCIAL_NAME, "1" if on else "0")
+                return self._send({"ok": True, "commercial": on})
             if action == "set_gex_key":
                 key = str(body.get("key", "")).strip()
                 if len(key) < 8 or len(key) > 400 or any(c.isspace() for c in key):
