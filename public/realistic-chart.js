@@ -502,6 +502,7 @@
 
     // Key S/R and GEX horizontal level lines (drawn beneath candles; pills drawn on top after candles)
     const levelLabels = [];
+    const gexItems = [];
     const pendingPills = [];
     const placedPillYs = [];
     if (show.levels && levels.length) {
@@ -509,6 +510,12 @@
         if (lv.price == null || !isFinite(lv.price)) return;
         const y = yFor(lv.price);
         if (y < pad.top + 2 || y > pad.top + plotH - 2) return;
+        if (lv.gex && window.GVGex) {
+          // GEX zone (band + dotted edges + pill), drawn after the candles
+          gexItems.push({ spec: lv.gex, y, h: Math.abs(yFor(lv.price + window.GVGex.halfBand(lv.gex)) - y) });
+          if (lv.axis) levelLabels.push({ y, color: lv.gex.color, price: lv.price, axis: true, title: "" });
+          return;
+        }
         if (lv.zone) {
           // Soft band around a GEX wall: walls are zones, not exact prices.
           const zh = Math.max(4, Math.abs(yFor(lv.price * (1 + lv.zone)) - y));
@@ -578,6 +585,10 @@
         ctx.lineWidth = 0.6;
         ctx.strokeRect(cx - cw / 2, top, cw, bh);
       }
+    }
+
+    if (gexItems.length) {
+      window.GVGex.drawAll(ctx, gexItems, { x0: pad.left, x1: pad.left + plotW, fmt: priceFormatter, compact, theme: P.theme });
     }
 
     // Draw level pill badges ABOVE candles for razor-sharp legibility

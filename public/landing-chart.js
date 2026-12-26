@@ -43,12 +43,9 @@
 
   function levelSpecs(stock) {
     const P = window.GVChart.getPalette();
-    // Same format as the app: Call Wall, GEX Flip, Put Wall (zone, labelled line, axis tag).
-    return [
-      { price: stock.call, title: "Call Wall", color: P.callWall, style: "solid", width: 1.6, zone: 0.0012, axis: true, pin: true },
-      { price: stock.flip, title: "GEX Flip", color: P.flip, style: "dashed", width: 1.6, axis: true, pin: true },
-      { price: stock.put, title: "Put Wall", color: P.putWall, style: "solid", width: 1.6, zone: 0.0012, axis: true, pin: true },
-    ];
+    // Same GEX zones as the app (Call Wall, GEX Flip, Put Wall)
+    const list = window.GVGex ? window.GVGex.specs({ C1: stock.call, HVL: stock.flip, P1: stock.put }) : [];
+    return list.map((sp) => ({ price: sp.price, gex: sp, axis: true, pin: true }));
   }
 
   function updateOHLCReadout(stock, bars, idx) {

@@ -33,7 +33,7 @@
           tf: ["1m", "5m", "10m", "15m", "1h", "1d"].includes(parsed.tf) ? parsed.tf : "5m",
           perTf: parsed.perTf || {},
           show: Object.assign(
-            { cloud512: true, cloud3450: true, ema21: true, ema50: true, ema10: false, ema200: false, vwap: true, levels: true, ext: true, volume: true },
+            { cloud512: true, cloud3450: true, ema21: true, ema50: true, ema10: false, ema200: false, vwap: true, levels: true, gex2: false, ext: true, volume: true },
             parsed.show || {}
           ),
         };
@@ -44,7 +44,7 @@
       layout: 6,
       tf: "5m",
       perTf: {},
-      show: { cloud512: true, cloud3450: true, ema21: true, ema50: true, ema10: false, ema200: false, vwap: true, levels: true, ext: true, volume: true },
+      show: { cloud512: true, cloud3450: true, ema21: true, ema50: true, ema10: false, ema200: false, vwap: true, levels: true, gex2: false, ext: true, volume: true },
     };
   }
 
@@ -190,27 +190,21 @@
       .catch(() => {});
   }
 
-  // Call Wall / GEX Flip / Put Wall in one format: a soft zone, a labelled line and a price tag on the axis.
+  // GEX Levels drawn as zones (shared look with the Desk chart and the chart pop-up).
+  // Primary levels by default; C2..C9 / P2..P9 only with the "Secondary GEX" overlay on.
   function gexSpecs(sym, q, px) {
-    const P = window.GVChart.getPalette();
     const g = mcState.gex.get(sym);
-    const L = g && g.levels;
-    const cw = L ? L.C1 : q.oi?.call_wall;
-    const pw = L ? L.P1 : q.oi?.put_wall;
-    const flip = L ? L.HVL : null;
-    const ok = (v) => v > 0 && (L || nearLevel(v, px));
-    const out = [];
-    // Walls first so they win when tags would overlap; then every other GEX strike, like the Desk chart.
-    if (ok(cw)) out.push({ price: cw, title: "Call Wall", color: P.callWall, style: "solid", width: 1.8, zone: 0.0012, axis: true, pin: true });
-    if (ok(flip)) out.push({ price: flip, title: "GEX Flip", color: P.flip, style: "dashed", width: 1.6, axis: true, pin: true });
-    if (ok(pw)) out.push({ price: pw, title: "Put Wall", color: P.putWall, style: "solid", width: 1.8, zone: 0.0012, axis: true, pin: true });
-    if (L) {
-      Object.keys(L)
-        .filter((k) => /^[CP][2-9]$/.test(k) && L[k] > 0)
-        .sort()
-        .forEach((k) => out.push({ price: L[k], title: `GEX ${k}`, color: k[0] === "C" ? P.callWall : P.putWall, style: "solid", width: 1, alpha: 0.45, axis: true }));
+    let L = g && g.levels;
+    const live = !!L;
+    if (!L) {
+      // Daily snapshot fallback (no flip there); only when the levels are near today's price.
+      L = {};
+      if (nearLevel(q.oi?.call_wall, px)) L.C1 = q.oi.call_wall;
+      if (nearLevel(q.oi?.put_wall, px)) L.P1 = q.oi.put_wall;
     }
-    return { specs: out, cw: ok(cw) ? cw : null, pw: ok(pw) ? pw : null, flip: ok(flip) ? flip : null, live: !!L };
+    const list = window.GVGex ? window.GVGex.specs(L, { secondary: !!mcState.show.gex2 }) : [];
+    const specs = list.map((sp) => ({ price: sp.price, gex: sp, axis: sp.primary, pin: sp.primary }));
+    return { specs, cw: L.C1 || null, pw: L.P1 || null, flip: L.HVL || null, live };
   }
 
   function paintTile(sym) {
@@ -490,6 +484,7 @@
               ["ema200", "EMA 200"],
               ["vwap", "VWAP"],
               ["levels", "GEX Levels"],
+              ["gex2", "Secondary GEX"],
               ["volume", "Volume"],
               ["ext", "Pre/Post"],
             ]

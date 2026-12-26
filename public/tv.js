@@ -12,7 +12,7 @@
     ["c3450", 34, 50, "rgba(14,165,233,0.18)", "rgba(249,115,22,0.18)", "Cloud 34/50"]];
   const LS = { get: (k, d) => { try { return JSON.parse(localStorage.getItem("gv.lc." + k)) ?? d; } catch { return d; } },
     set: (k, v) => localStorage.setItem("gv.lc." + k, JSON.stringify(v)) };
-  const vis = Object.assign({ ema9: false, ema21: true, ema50: true, ema200: true, vwap: true, c512: true, c3450: true, gex: true, ext: true }, LS.get("vis", {}));
+  const vis = Object.assign({ ema9: false, ema21: true, ema50: true, ema200: true, vwap: true, c512: true, c3450: true, gex: true, gex2: false, ext: true }, LS.get("vis", {}));
   // Session VWAP: resets each trading day and uses regular-session bars (Yahoo sends no volume outside them).
   function vwapSeries(bars) {
     let day = null, pv = 0, vol = 0;
@@ -153,8 +153,8 @@ body.lc-fs{overflow:hidden}
         if (!r || !r.priceRange || !c || !S.wallPx) return r;
         S.wallPx.forEach((p) => {
           if (Math.abs(p - c) / c < 0.015) {
-            r.priceRange.minValue = Math.min(r.priceRange.minValue, p - c * 0.0015);
-            r.priceRange.maxValue = Math.max(r.priceRange.maxValue, p + c * 0.0015);
+            r.priceRange.minValue = Math.min(r.priceRange.minValue, p - c * 0.004);
+            r.priceRange.maxValue = Math.max(r.priceRange.maxValue, p + c * 0.0025);
           }
         });
         return r;
@@ -162,9 +162,10 @@ body.lc-fs{overflow:hidden}
     S.volume = S.chart.addSeries(LW.HistogramSeries, { priceFormat: { type: "volume" }, priceScaleId: "vol", lastValueVisible: false, priceLineVisible: false });
     S.chart.priceScale("vol").applyOptions({ scaleMargins: { top: 0.84, bottom: 0 } });
     EMAS.forEach(([k, , color]) => { S.lines[k] = S.chart.addSeries(LW.LineSeries, { color, lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }); });
-    S.lines.vwap = S.chart.addSeries(LW.LineSeries, { color: "#e879f9", lineWidth: 2, lineStyle: LW.LineStyle.Solid, priceLineVisible: false, lastValueVisible: true, title: "VWAP", crosshairMarkerVisible: false });
+    S.lines.vwap = S.chart.addSeries(LW.LineSeries, { color: "#e879f9", lineWidth: 2, lineStyle: LW.LineStyle.Solid, priceLineVisible: false, lastValueVisible: false, title: "VWAP", crosshairMarkerVisible: false });
     CLOUDS.forEach(([k, , , up, down]) => { const c = new Cloud(up, down); S.candles.attachPrimitive(c); S.clouds[k] = c; });
     S.shade = new Shade(); S.candles.attachPrimitive(S.shade);
+    if (window.GVGex) { S.zones = new window.GVGex.Primitive(fmt); S.candles.attachPrimitive(S.zones); }
     S.chart.subscribeCrosshairMove((p) => {
       const i = p && p.time != null ? S.bars.findIndex((b) => b.time === p.time) : -1;
       ohlc(i >= 0 ? i : S.bars.length - 1);
@@ -199,7 +200,13 @@ body.lc-fs{overflow:hidden}
     const closes = bars.map((b) => b.close), memo = {}, E = (n) => memo[n] || (memo[n] = ema(closes, n));
     EMAS.forEach(([k, n]) => { const e = E(n); S.lines[k].setData(bars.map((b, i) => (e[i] == null ? { time: b.time } : { time: b.time, value: e[i] }))); });
     const vw = vwapSeries(bars);
-    S.lines.vwap.setData(bars.map((b, i) => (vw[i] == null ? { time: b.time } : { time: b.time, value: vw[i] })));
+    // Hide the line through closed hours: points with no VWAP (and the first point after) get a clear colour.
+    let lastV = null, gap = true;
+    S.lines.vwap.setData(bars.map((b, i) => {
+      if (vw[i] == null) { gap = true; return lastV == null ? { time: b.time } : { time: b.time, value: lastV, color: "rgba(0,0,0,0)" }; }
+      const pt = gap ? { time: b.time, value: vw[i], color: "rgba(0,0,0,0)" } : { time: b.time, value: vw[i] };
+      gap = false; lastV = vw[i]; return pt;
+    }));
     CLOUDS.forEach(([k, f, s]) => { const a = E(f), c = E(s); S.clouds[k].setData(bars.map((b, i) => ({ f: a[i], s: c[i] }))); });
     S.shade.setData(bars.map((b) => b.ext));
     if (fit) {
@@ -251,21 +258,16 @@ body.lc-fs{overflow:hidden}
   function drawGex() {
     if (!S.candles || !S.LW) return;
     S.gexLines.forEach((l) => S.candles.removePriceLine(l)); S.gexLines = []; S.wallPx = [];
-    const g = S.gex[S.sym], Style = S.LW.LineStyle;
+    const g = S.gex[S.sym];
     const note = panel.querySelector(".gexnote");
     if (note) note.textContent = g && g.levels && Object.keys(g.levels).length ? `GEX Levels${g.expiry ? " for " + g.expiry : ""}.` : "";
-    if (!vis.gex || !g || !g.levels) return;
-    const add = (p, title, color, style, w = 1) => { if (p && isFinite(p) && p > 0) { if (w === 2) S.wallPx.push(p); } if (p && isFinite(p) && p > 0) S.gexLines.push(S.candles.createPriceLine({ price: p, title, color, lineWidth: w, lineStyle: style, axisLabelVisible: true })); };
-    const L = g.levels;
-    // Same colours as the multi-chart wall: Call Wall blue, GEX Flip amber, Put Wall pink.
-    const P = (window.GVTheme && window.GVTheme.palette && window.GVTheme.palette()) || {};
-    const cwC = P.callWall || "#1d4ed8", pwC = P.putWall || "#be123c", flC = P.flip || "#b45309";
-    const fade = (c) => (/^#[0-9a-f]{6}$/i.test(c) ? c + "8c" : c);
-    add(L.C1, "Call Wall", cwC, Style.Solid, 2);
-    add(L.HVL, "GEX Flip", flC, Style.LargeDashed, 2);
-    add(L.P1, "Put Wall", pwC, Style.Solid, 2);
-    Object.keys(L).filter((k) => /^[CP][2-9]$/.test(k)).sort().forEach((k) =>
-      add(L[k], (k[0] === "C" ? "Call " : "Put ") + k[1], fade(k[0] === "C" ? cwC : pwC), Style.Dotted));
+    const list = vis.gex && g && g.levels && window.GVGex ? window.GVGex.specs(g.levels, { secondary: !!vis.gex2 }) : [];
+    if (S.zones) S.zones.setLevels(list);
+    // Price tags on the axis for the primary levels; the zones themselves carry the names.
+    list.filter((sp) => sp.primary).forEach((sp) => {
+      S.wallPx.push(sp.price);
+      S.gexLines.push(S.candles.createPriceLine({ price: sp.price, title: "", color: sp.color, lineWidth: 1, lineVisible: false, axisLabelVisible: true }));
+    });
   }
 
   function poll() { clearInterval(S.timer); S.timer = setInterval(tail, POLL[S.tf] || 15000); }
@@ -273,7 +275,7 @@ body.lc-fs{overflow:hidden}
   function shell(sym, list) {
     const chips = list.map((s) => `<button class="chip${s === sym ? " on" : ""}" data-s="${s}">${s}</button>`).join("");
     const tfs = TFS.map(([k, l]) => `<button class="chip${k === S.tf ? " on" : ""}" data-tf="${k}">${l}</button>`).join("");
-    const tog = [...EMAS.map(([k, , , l]) => [k, l]), ["vwap", "VWAP"], ...CLOUDS.map((c) => [c[0], c[5]]), ["gex", "GEX Levels"], ["ext", "Pre/post shading"]]
+    const tog = [...EMAS.map(([k, , , l]) => [k, l]), ["vwap", "VWAP"], ...CLOUDS.map((c) => [c[0], c[5]]), ["gex", "GEX Levels"], ["gex2", "Secondary GEX"], ["ext", "Pre/post shading"]]
       .map(([k, l]) => `<label class="chip"><input type="checkbox" data-v="${k}" ${vis[k] ? "checked" : ""}>${l}</label>`).join("");
     panel.innerHTML = `<div class="lcbar"><b>Live chart</b>${chips}<span class="sep"></span>${tfs}<span class="sp"></span>` +
       `<button class="chip" id="lcFit" title="Reset zoom to the latest bars">⟲ Reset zoom</button><button class="chip" id="lcFull" title="Full screen (or double-click the chart). Esc to close.">${panel.classList.contains("fs") ? "✕ Exit full screen" : "⛶ Full screen"}</button><button class="chip" id="lcHide">${S.hidden ? "Show chart" : "Hide chart"}</button></div>` +
@@ -328,6 +330,7 @@ body.lc-fs{overflow:hidden}
   }
   window.addEventListener("gv:themechange", () => {
     if (!S.chart || !window.GVTheme) return;
+    setTimeout(drawGex, 0);
     const P = window.GVTheme.palette();
     S.chart.applyOptions({
       layout: { textColor: P.axis },
