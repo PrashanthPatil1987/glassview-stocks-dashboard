@@ -1,6 +1,6 @@
 // Glassview service worker: makes the site installable and shows an offline page.
 // Market data and member pages are never cached, so prices are always live.
-const CACHE = "gv-shell-v3";
+const CACHE = "gv-shell-v5";
 const SHELL = ["/offline", "/site.css", "/icons/icon-192.png", "/icons/maskable-512.png"];
 
 self.addEventListener("install", (e) => {
@@ -25,6 +25,12 @@ self.addEventListener("fetch", (e) => {
     return;
   }
   if (SHELL.includes(url.pathname)) {
-    e.respondWith(caches.match(req).then((hit) => hit || fetch(req)));
+    e.respondWith(fetch(req).then((res) => {
+      if (res.ok) {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(req, copy));
+      }
+      return res;
+    }).catch(() => caches.match(req)));
   }
 });

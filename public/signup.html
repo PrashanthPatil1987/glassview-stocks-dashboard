@@ -4,7 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Create your account — Glassview</title>
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#f5f2ea" />
+  <script>try{var _t=localStorage.getItem("gv.theme")||"ivory";document.documentElement.setAttribute("data-theme",_t);document.querySelector('meta[name="color-scheme"]').content=_t==="ivory"?"light":"dark";}catch(e){}</script>
   <link rel="stylesheet" href="/site.css" />
+  <link rel="stylesheet" href="/theme.css" />
 </head>
 <body>
   <div class="aurora" aria-hidden="true"></div>
@@ -12,6 +16,7 @@
     <div class="wrap">
       <a class="logo" href="/"><span class="logo-mark" aria-hidden="true">GV</span><span>Glassview</span></a>
       <div class="nav-links">
+        <div data-gv-theme-mount data-compact></div>
         <a href="/#features" class="hide-sm">Capabilities</a>
         <a class="btn" href="/login">Log in</a>
       </div>
@@ -24,14 +29,27 @@
       <h1>Create your account</h1>
       <p class="muted">Live charts, EMA Clouds, GEX Levels, daily newsletter, weekly picks and trade setups with entry and exit plans.</p>
 
+      <div class="deal-banner" role="note">
+        <span class="deal-pill">50% OFF</span>
+        <span><strong>Limited-time deal:</strong> Lock in half off regular pricing while this offer lasts.</span>
+      </div>
+
       <div class="plan-pick" role="radiogroup" aria-label="Plan">
         <div class="plan-opt">
           <input type="radio" name="plan" id="pMonthly" value="monthly" />
-          <label for="pMonthly"><b>$29 / month</b><span>Billed monthly &middot; cancel anytime</span></label>
+          <label for="pMonthly">
+            <span class="plan-opt-head"><s class="price-was">$58</s><span class="deal-pill">50% OFF</span></span>
+            <b>$29 / month</b>
+            <span>Limited-time deal &middot; billed monthly &middot; cancel anytime</span>
+          </label>
         </div>
         <div class="plan-opt">
           <input type="radio" name="plan" id="pYearly" value="yearly" checked />
-          <label for="pYearly"><b>$300 / year</b><span>Save $48 &middot; best value</span></label>
+          <label for="pYearly">
+            <span class="plan-opt-head"><s class="price-was">$600</s><span class="deal-pill">50% OFF</span></span>
+            <b>$300 / year</b>
+            <span>Limited-time deal &middot; save $48 extra &middot; best value</span>
+          </label>
         </div>
       </div>
 
@@ -64,6 +82,7 @@
     </form>
   </main>
 
+  <script src="/theme.js"></script>
   <script src="/auth.js"></script>
   <script>
     const params = new URLSearchParams(location.search);

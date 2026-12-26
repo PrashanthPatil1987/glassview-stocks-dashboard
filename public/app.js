@@ -53,7 +53,9 @@ const MODE_CONFIG = {
   },
 };
 
-const initialMode = window.location.hash === "#momentum" ? "momentum" : "top20";
+const initialHash = window.location.hash;
+const initialMode = initialHash === "#momentum" ? "momentum" : "top20";
+const initialView = initialHash === "#multichart" ? "multichart" : "grid";
 
 const state = {
   mode: initialMode,
@@ -66,7 +68,7 @@ const state = {
   search: "",
   quickFilter: MODE_CONFIG[initialMode].defaultQuickFilter,
   sortBy: MODE_CONFIG[initialMode].defaultSort,
-  viewMode: "grid",
+  viewMode: initialView,
   selectedTicker: null,
   emaVisibility: {
     ema10: true,
@@ -395,6 +397,30 @@ function capClass(tier) {
 
 function renderStocks() {
   const container = document.getElementById("stocksContainer");
+
+  // Sync topbar Multi-Chart tab and view toggle buttons
+  document.querySelectorAll(".view-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.view === state.viewMode);
+  });
+  const mcTab = document.getElementById("tabMultiChart");
+  if (mcTab) {
+    const isMC = state.viewMode === "multichart";
+    mcTab.setAttribute("aria-selected", isMC ? "true" : "false");
+    mcTab.tabIndex = isMC ? 0 : -1;
+    if (isMC) {
+      document.querySelectorAll(".mode-tab[data-mode]").forEach((t) => {
+        t.setAttribute("aria-selected", "false");
+        t.tabIndex = -1;
+      });
+    }
+  }
+
+  if (state.viewMode === "multichart" && window.GVMultiChart) {
+    window.GVMultiChart.render(container);
+    return;
+  }
+  if (window.GVMultiChart) window.GVMultiChart.deactivate();
+
   const list = getFilteredStocks();
   const reviewedSet = new Set(state.journal.reviewed || []);
   const isMomentum = state.mode === "momentum";
@@ -579,9 +605,14 @@ function renderStocks() {
                 <span class="mini-chip">RSI ${s.technicals.rsi14}</span>
                 <span class="mini-chip">EMA ${emaAlignedCount}/4</span>
               </div>
-              <button type="button" class="review-toggle-btn ${isDone ? "done" : ""}" data-review-ticker="${escapeHtml(s.ticker)}">
-                ${isDone ? "&#x2713; Reviewed" : "Mark Reviewed"}
-              </button>
+              <div style="display:flex;gap:6px;align-items:center">
+                <button type="button" class="mc-pin-btn ${window.GVMultiChart?.has(s.ticker) ? "pinned" : ""}" data-pin-chart="${escapeHtml(s.ticker)}">
+                  ${window.GVMultiChart?.has(s.ticker) ? "&#x2713; In Wall" : "+ Chart"}
+                </button>
+                <button type="button" class="review-toggle-btn ${isDone ? "done" : ""}" data-review-ticker="${escapeHtml(s.ticker)}">
+                  ${isDone ? "&#x2713; Reviewed" : "Mark Reviewed"}
+                </button>
+              </div>
             </div>
           </article>`;
         }
@@ -638,25 +669,44 @@ function renderStocks() {
               <span class="mini-chip">PCR ${s.oi.pcr}</span>
               <span class="mini-chip">EMA ${emaAlignedCount}/4</span>
             </div>
-            <button type="button" class="review-toggle-btn ${isDone ? "done" : ""}" data-review-ticker="${escapeHtml(s.ticker)}">
-              ${isDone ? "&#x2713; Reviewed" : "Mark Reviewed"}
-            </button>
+            <div style="display:flex;gap:6px;align-items:center">
+              <button type="button" class="mc-pin-btn ${window.GVMultiChart?.has(s.ticker) ? "pinned" : ""}" data-pin-chart="${escapeHtml(s.ticker)}">
+                ${window.GVMultiChart?.has(s.ticker) ? "&#x2713; In Wall" : "+ Chart"}
+              </button>
+              <button type="button" class="review-toggle-btn ${isDone ? "done" : ""}" data-review-ticker="${escapeHtml(s.ticker)}">
+                ${isDone ? "&#x2713; Reviewed" : "Mark Reviewed"}
+              </button>
+            </div>
           </div>
         </article>`;
       })
       .join("");
   }
 
-  // Bind click-to-open modal & review toggle
+  // Bind click-to-open modal, pin-to-wall & review toggle
   container.querySelectorAll("[data-ticker]").forEach((el) => {
     el.addEventListener("click", (e) => {
-      if (e.target.closest("[data-review-ticker]")) return;
+      if (e.target.closest("[data-review-ticker]") || e.target.closest("[data-pin-chart]")) return;
       openModal(el.dataset.ticker);
     });
     el.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         openModal(el.dataset.ticker);
+      }
+    });
+  });
+
+  container.querySelectorAll("[data-pin-chart]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (window.GVMultiChart) {
+        const added = window.GVMultiChart.toggle(btn.dataset.pinChart);
+        window.GVMultiChart.syncPinButtons();
+        if (!added && window.GVMultiChart.list().length >= window.GVMultiChart.MAX_CHARTS && !window.GVMultiChart.has(btn.dataset.pinChart)) {
+          btn.textContent = "Max 6!";
+          setTimeout(() => window.GVMultiChart.syncPinButtons(), 1400);
+        }
       }
     });
   });
@@ -1061,9 +1111,20 @@ function drawEmaChart(stock, hoverIdx) {
 }
 
 function wireEvents() {
-  const modeTabs = Array.from(document.querySelectorAll(".mode-tab"));
+  const modeTabs = Array.from(document.querySelectorAll(".mode-tab[data-mode]"));
   modeTabs.forEach((tab, idx) => {
-    tab.addEventListener("click", () => switchMode(tab.dataset.mode));
+    tab.addEventListener("click", () => {
+      if (state.viewMode === "multichart") {
+        state.viewMode = "grid";
+        window.history.replaceState(null, "", tab.dataset.mode === "momentum" ? "#momentum" : "#top20");
+      }
+      if (tab.dataset.mode === state.mode) {
+        syncModeChrome();
+        renderStocks();
+      } else {
+        switchMode(tab.dataset.mode);
+      }
+    });
     tab.addEventListener("keydown", (e) => {
       if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
         e.preventDefault();
@@ -1073,6 +1134,15 @@ function wireEvents() {
       }
     });
   });
+
+  const mcTab = document.getElementById("tabMultiChart");
+  if (mcTab) {
+    mcTab.addEventListener("click", () => {
+      state.viewMode = "multichart";
+      window.history.replaceState(null, "", "#multichart");
+      renderStocks();
+    });
+  }
 
   document.getElementById("capFilterSelect").addEventListener("change", (e) => {
     state.capFilter = e.target.value;
@@ -1099,6 +1169,11 @@ function wireEvents() {
       document.querySelectorAll(".view-btn").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       state.viewMode = btn.dataset.view;
+      if (state.viewMode === "multichart") {
+        window.history.replaceState(null, "", "#multichart");
+      } else if (window.location.hash === "#multichart") {
+        window.history.replaceState(null, "", state.mode === "momentum" ? "#momentum" : "#top20");
+      }
       renderStocks();
     });
   });

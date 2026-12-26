@@ -53,7 +53,7 @@ window.GV = {
   add("link", { rel: "manifest", href: "/manifest.webmanifest", crossorigin: "use-credentials" });
   add("link", { rel: "icon", type: "image/png", href: "/icons/favicon.png" });
   add("link", { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png" });
-  add("meta", { name: "theme-color", content: "#f3f6f6" });
+  add("meta", { name: "theme-color", content: "#f5f2ea" });
   add("meta", { name: "apple-mobile-web-app-capable", content: "yes" });
   add("meta", { name: "apple-mobile-web-app-title", content: "Glassview" });
   if ("serviceWorker" in navigator) {

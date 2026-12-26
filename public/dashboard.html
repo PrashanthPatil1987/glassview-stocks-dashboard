@@ -4,8 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Glassview 20 — Daily Top 20 Stocks Intelligence</title>
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#f5f2ea" />
+  <script>
+    try {
+      var _t = localStorage.getItem("gv.theme") || "ivory";
+      document.documentElement.setAttribute("data-theme", _t);
+      document.querySelector('meta[name="color-scheme"]').content = _t === "ivory" ? "light" : "dark";
+    } catch (e) { document.documentElement.setAttribute("data-theme", "ivory"); }
+  </script>
   <link rel="stylesheet" href="/styles.css" />
   <link rel="stylesheet" href="/live-chart.css" />
+  <link rel="stylesheet" href="/multi-chart.css" />
+  <link rel="stylesheet" href="/theme.css" />
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true">
@@ -32,9 +43,13 @@
         <button type="button" role="tab" id="tabMomentum" class="mode-tab" aria-selected="false" tabindex="-1" data-mode="momentum">
           Momentum Stocks
         </button>
+        <button type="button" role="tab" id="tabMultiChart" class="mode-tab" aria-selected="false" tabindex="-1" data-quick-multichart="1">
+          Multi-Chart (6)
+        </button>
       </div>
 
       <div class="daily-task-controls">
+        <div data-gv-theme-mount data-compact></div>
         <div class="task-pill" id="dailyDatePill">
           <span class="dot live-dot" aria-hidden="true"></span>
           <span id="taskDateText">Daily Task &middot; Loading...</span>
@@ -128,6 +143,7 @@
           <div class="view-toggle" role="group" aria-label="View layout">
             <button type="button" class="view-btn active" data-view="grid">Cards</button>
             <button type="button" class="view-btn" data-view="table">Matrix</button>
+            <button type="button" class="view-btn" data-view="multichart">Multi-Chart (6)</button>
           </div>
         </div>
       </div>
@@ -321,6 +337,9 @@
   </div>
 
   <script src="https://unpkg.com/lightweight-charts@5.4.0/dist/lightweight-charts.standalone.production.js"></script>
+  <script src="/theme.js"></script>
+  <script src="/realistic-chart.js"></script>
+  <script src="/multi-chart.js"></script>
   <script src="/app.js"></script>
   <script src="/live-chart.js"></script>
   <script src="/auth.js"></script>

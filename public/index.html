@@ -5,7 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Glassview — Institutional Equity Intelligence &amp; Trading Desk</title>
   <meta name="description" content="Glassview gives active traders live charts with EMA Clouds and GEX Levels, a daily Top 20 brief, momentum catalyst movers, trade setups with entry and exit plans, a daily newsletter and weekly picks." />
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#f5f2ea" />
+  <script>
+    try {
+      var _t = localStorage.getItem("gv.theme") || "ivory";
+      document.documentElement.setAttribute("data-theme", _t);
+      document.querySelector('meta[name="color-scheme"]').content = _t === "ivory" ? "light" : "dark";
+    } catch (e) { document.documentElement.setAttribute("data-theme", "ivory"); }
+  </script>
   <link rel="stylesheet" href="/site.css" />
+  <link rel="stylesheet" href="/theme.css" />
 </head>
 <body>
   <div class="aurora" aria-hidden="true"></div>
@@ -20,7 +30,7 @@
         <a href="#platform" class="hide-sm">Platform</a>
         <a href="#features" class="hide-sm">Capabilities</a>
         <a href="#pricing" class="hide-sm">Pricing</a>
-        <a href="#disclaimer" class="hide-sm">Disclaimer</a>
+        <div data-gv-theme-mount></div>
         <a href="/login">Log in</a>
         <a class="btn btn-primary" href="/signup">Start now</a>
       </div>
@@ -32,96 +42,67 @@
       <span class="hero-kicker">Market Intelligence Platform</span>
       <h1>Your trading desk, on one sheet of glass.</h1>
       <p class="lead">
-        Glassview turns the equity market into a structured daily plan: live charts with EMA Clouds and GEX Levels,
-        a ranked Top 20 brief, momentum catalyst movers, and clear trade setups with entry and exit levels.
+        Glassview turns the equity market into a structured daily plan: live candlestick charts with Ripster EMA Clouds
+        and GEX Levels, a 6-chart multi-timeframe wall, real-time market breadth, and a ranked Top 20 brief.
       </p>
       <div class="hero-cta">
         <a class="btn btn-primary btn-lg" href="/signup?plan=yearly">Get Glassview Pro</a>
-        <a class="btn btn-lg" href="#platform">Explore platform</a>
+        <a class="btn btn-lg" href="/dashboard">Open Dashboard Demo</a>
       </div>
-      <p class="hero-note">Monthly $29 or yearly $300 &middot; promo codes accepted &middot; cancel anytime</p>
+      <p class="hero-note"><span class="deal-pill">Limited-Time 50% Off</span> Monthly <s class="price-was">$58</s> <strong>$29</strong> or yearly <s class="price-was">$600</s> <strong>$300</strong> &middot; Ivory Light, Dark &amp; Aurora themes &middot; Up to 6 live charts per screen</p>
 
-      <div class="preview" aria-label="Illustrative Glassview dashboard interface preview">
+      <div class="preview" aria-label="Interactive Glassview dashboard preview">
         <div class="preview-chrome">
           <div class="preview-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-          <span class="preview-url">glassview / dashboard &middot; desk</span>
-          <span class="preview-badge">Interface preview</span>
+          <div class="preview-tabs" role="tablist" aria-label="Preview workspace">
+            <button type="button" class="preview-tab active" role="tab" aria-selected="true" data-preview-tab="single">Live Chart</button>
+            <button type="button" class="preview-tab" role="tab" aria-selected="false" data-preview-tab="multi">Multi-Chart (6)</button>
+            <button type="button" class="preview-tab" role="tab" aria-selected="false" data-preview-tab="breadth">Market Breadth</button>
+          </div>
+          <div class="preview-right">
+            <div class="mock-tf-row" id="heroTfRow" role="group" aria-label="Timeframe">
+              <button type="button" class="mock-tf" data-tf="1m">1m</button>
+              <button type="button" class="mock-tf active" data-tf="5m">5m</button>
+              <button type="button" class="mock-tf" data-tf="15m">15m</button>
+              <button type="button" class="mock-tf" data-tf="1h">1H</button>
+              <button type="button" class="mock-tf" data-tf="1d">1D</button>
+            </div>
+          </div>
         </div>
-        <div class="preview-body">
+
+        <!-- Tab 1: Realistic Single Candlestick + EMA Clouds + GEX Chart -->
+        <div class="preview-body" data-preview-pane="single">
           <div class="mock-chart-pane">
             <div class="mock-chart-head">
               <div>
                 <div class="mock-symbol">
-                  <strong>AAPL</strong>
-                  <span>Apple Inc. &middot; Mega-Cap Tech</span>
+                  <strong id="heroSymbol">AAPL</strong>
+                  <span id="heroName">Apple Inc. &middot; Mega-Cap Tech</span>
                 </div>
-                <div class="mock-tf-row" aria-hidden="true">
-                  <span class="mock-tf">1m</span>
-                  <span class="mock-tf active">5m</span>
-                  <span class="mock-tf">15m</span>
-                  <span class="mock-tf">1H</span>
-                  <span class="mock-tf">1D</span>
-                </div>
+                <div class="hero-ohlc mono" id="heroOhlc">Hover chart to inspect OHLC &amp; volume</div>
               </div>
               <div class="mock-price">
-                <b>$349.46</b>
-                <small class="up">+0.84%</small>
+                <b id="heroPrice">$349.46</b>
+                <small id="heroChg" class="up">+0.84%</small>
               </div>
             </div>
-            <div class="mock-chart" aria-hidden="true">
-              <svg viewBox="0 0 640 240" preserveAspectRatio="none">
-                <defs>
-                  <linearGradient id="gvCloudFast" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stop-color="#059669" stop-opacity="0.22" />
-                    <stop offset="1" stop-color="#059669" stop-opacity="0.03" />
-                  </linearGradient>
-                  <linearGradient id="gvCloudSlow" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stop-color="#0f766e" stop-opacity="0.16" />
-                    <stop offset="1" stop-color="#0f766e" stop-opacity="0.02" />
-                  </linearGradient>
-                </defs>
-                <!-- Pre/post market shading -->
-                <rect x="0" y="0" width="76" height="240" fill="rgba(15,23,42,0.03)" />
-                <rect x="564" y="0" width="76" height="240" fill="rgba(15,23,42,0.03)" />
-                <!-- Subtle horizontal price guide lines -->
-                <line x1="0" y1="60" x2="640" y2="60" stroke="rgba(15,23,42,0.06)" />
-                <line x1="0" y1="120" x2="640" y2="120" stroke="rgba(15,23,42,0.06)" />
-                <line x1="0" y1="180" x2="640" y2="180" stroke="rgba(15,23,42,0.06)" />
-                <!-- EMA Clouds -->
-                <path d="M0,178 C64,174 102,188 152,158 S248,96 312,104 S412,82 470,74 S574,60 640,54 L640,86 C574,94 504,98 462,106 S362,130 306,136 S204,178 148,186 S52,196 0,200 Z" fill="url(#gvCloudSlow)" />
-                <path d="M0,166 C64,162 104,172 152,140 S246,76 310,84 S408,64 468,58 S574,46 640,40 L640,58 C574,66 502,74 464,80 S364,98 308,104 S202,154 148,162 S52,172 0,176 Z" fill="url(#gvCloudFast)" />
-                <!-- Price line -->
-                <path d="M0,164 C64,160 100,170 150,136 S246,72 308,82 S408,60 468,52 S574,42 640,36" fill="none" stroke="#0f172a" stroke-width="2" />
-                <path d="M0,172 C64,168 104,178 152,148 S248,84 310,92 S410,70 470,64 S574,52 640,46" fill="none" stroke="#0f766e" stroke-width="1.4" opacity="0.85" />
-                <!-- Key levels -->
-                <line x1="0" y1="88" x2="640" y2="88" stroke="#1d4ed8" stroke-width="1.2" stroke-dasharray="5 5" />
-                <text x="10" y="82" fill="#1d4ed8" font-size="10.5" font-family="JetBrains Mono, monospace" font-weight="600">R1 $354.70 &middot; Call Wall</text>
-                <line x1="0" y1="196" x2="640" y2="196" stroke="#047857" stroke-width="1.2" stroke-dasharray="4 5" />
-                <text x="10" y="190" fill="#047857" font-size="10.5" font-family="JetBrains Mono, monospace" font-weight="600">S1 $342.73 &middot; Support</text>
-              </svg>
+            <div class="mock-chart realistic-canvas-wrap">
+              <canvas id="heroCanvas" aria-label="Realistic candlestick chart with EMA clouds and GEX levels"></canvas>
             </div>
-            <div class="mock-legend" aria-hidden="true">
-              <span><i style="background:#0f172a"></i>Price</span>
-              <span><i style="background:#0f766e"></i>EMA 10 / 21</span>
-              <span><i style="background:#059669"></i>5/12 Cloud</span>
-              <span><i style="background:#1d4ed8"></i>GEX Wall</span>
+            <div class="mock-legend interactive-legend" id="heroOverlayToggles">
+              <label><input type="checkbox" data-ov="cloud512" checked /><i style="background:var(--emerald)"></i>5/12 Cloud</label>
+              <label><input type="checkbox" data-ov="cloud3450" checked /><i style="background:var(--info)"></i>34/50 Cloud</label>
+              <label><input type="checkbox" data-ov="ema21" checked /><i style="background:var(--amber)"></i>EMA 21</label>
+              <label><input type="checkbox" data-ov="ema50" checked /><i style="background:#6366f1"></i>EMA 50</label>
+              <label><input type="checkbox" data-ov="levels" checked /><i style="background:var(--info)"></i>GEX &amp; S/R</label>
+              <label><input type="checkbox" data-ov="volume" checked /><i style="background:var(--muted)"></i>Volume</label>
+              <label><input type="checkbox" data-ov="ext" checked /><i style="background:var(--line-strong)"></i>Pre/Post</label>
             </div>
           </div>
 
           <div class="mock-side">
-            <div class="mock-side-title">Glassview 20 Snapshot</div>
-            <div class="mock-row">
-              <div class="mock-row-left"><strong>AAPL</strong><span>Bullish &middot; Sent 76</span></div>
-              <div class="mock-row-right"><b>$349.46</b><small class="up">+0.84%</small></div>
-            </div>
-            <div class="mock-row">
-              <div class="mock-row-left"><strong>EMA Stack</strong><span>10 / 21 / 50 / 200</span></div>
-              <div class="mock-row-right"><b class="up">4 / 4</b><small style="color:var(--muted)">Aligned</small></div>
-            </div>
-            <div class="mock-row">
-              <div class="mock-row-left"><strong>Analyst Consensus</strong><span>34 Buy &middot; 10 Hold &middot; 2 Sell</span></div>
-              <div class="mock-row-right"><b>$378.00</b><small class="up">Avg target</small></div>
-            </div>
+            <div class="mock-side-title">Glassview Watchlist &middot; Click to Switch</div>
+            <div id="heroWatchlist" class="mock-watchlist"></div>
             <div class="mock-summary-strip">
               <div class="mock-stat">
                 <small>Above 200 EMA</small>
@@ -134,6 +115,69 @@
             </div>
           </div>
         </div>
+
+        <!-- Tab 2: Multi-Chart Wall (6 Charts Simultaneously) -->
+        <div class="preview-multi-pane" data-preview-pane="multi" hidden>
+          <div class="hero-multi-head">
+            <span><strong>MTF Clouds Wall</strong> &middot; 6 concurrent charts with live 5/12 &amp; 34/50 EMA Clouds and GEX levels</span>
+            <a class="btn btn-sm btn-primary" href="/dashboard#multichart">Open 6-Chart Wall &rarr;</a>
+          </div>
+          <div class="hero-multi-grid" id="heroMultiGrid"></div>
+        </div>
+
+        <!-- Tab 3: Ivory-Inspired Market Breadth Desk -->
+        <div class="preview-breadth-pane" data-preview-pane="breadth" hidden>
+          <div class="breadth-kpi-row">
+            <div class="b-kpi"><span>Ripster score</span><b style="color:var(--amber)">+11</b></div>
+            <div class="b-kpi"><span>R 5/12 Trend</span><b style="color:var(--rose)">43.0%</b></div>
+            <div class="b-kpi"><span>R 34/50</span><b style="color:var(--emerald)">59.7%</b></div>
+            <div class="b-kpi"><span>NYSE A-D</span><b style="color:var(--emerald)">+794</b></div>
+            <div class="b-kpi"><span>Nasdaq A-D</span><b style="color:var(--emerald)">+1,432</b></div>
+            <div class="b-kpi"><span>Advancing</span><b style="color:var(--emerald)">70.3%</b></div>
+          </div>
+          <div class="breadth-main-grid">
+            <div class="breadth-card breadth-gauge-card">
+              <div class="bc-title">Ripster score <small>EMA Clouds system</small></div>
+              <div id="heroBreadthGauge" class="gauge-host"></div>
+              <div class="gauge-big-val" style="color:var(--amber)">+11</div>
+              <div class="gauge-sub">Split: clouds mixed across the market <span style="color:var(--emerald)">&#9650; +2 in 30m</span></div>
+              <div class="mini-gauges">
+                <div class="mini-gauge">
+                  <small>NYSE A-D</small>
+                  <div id="heroNyseGauge"></div>
+                  <b class="up">+38</b>
+                  <span>net +794</span>
+                </div>
+                <div class="mini-gauge">
+                  <small>Nasdaq A-D</small>
+                  <div id="heroNasdaqGauge"></div>
+                  <b class="up">+41</b>
+                  <span>net +1,432</span>
+                </div>
+              </div>
+            </div>
+            <div class="breadth-right-col">
+              <div class="breadth-splits">
+                <div class="breadth-card">
+                  <div class="bc-title">R 5/12 Trend <small>above / inside / below</small></div>
+                  <div class="split-vals"><span class="up">43.0%</span><small>11.0% inside</small><span class="down">46.0%</span></div>
+                  <div class="split-bar"><i class="s-up" style="width:43%"></i><i class="s-mid" style="width:11%"></i><i class="s-dn" style="width:46%"></i></div>
+                </div>
+                <div class="breadth-card">
+                  <div class="bc-title">R 34/50 <small>above / inside / below</small></div>
+                  <div class="split-vals"><span class="up">59.7%</span><small>7.1% inside</small><span class="down">33.3%</span></div>
+                  <div class="split-bar"><i class="s-up" style="width:59.7%"></i><i class="s-mid" style="width:7.1%"></i><i class="s-dn" style="width:33.3%"></i></div>
+                </div>
+              </div>
+              <div class="breadth-card breadth-chart-card">
+                <div class="bc-title">Intraday breadth <small>NYSE + Nasdaq combined</small></div>
+                <div class="breadth-canvas-wrap">
+                  <canvas id="heroBreadthCanvas" aria-label="Intraday market breadth chart"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </header>
@@ -142,16 +186,16 @@
     <div class="wrap">
       <div class="metrics-grid">
         <div class="metric-cell">
-          <strong>20</strong>
-          <span>Top US equities ranked daily</span>
+          <strong>6 Charts</strong>
+          <span>Multi-chart screen with live clouds</span>
         </div>
         <div class="metric-cell">
           <strong>~3,000</strong>
           <span>Stocks tracked for EMA Cloud breadth</span>
         </div>
         <div class="metric-cell">
-          <strong>11 + 25</strong>
-          <span>Sectors &amp; themes in live rotation</span>
+          <strong>3 Themes</strong>
+          <span>Ivory Light, Dark &amp; Aurora glass</span>
         </div>
         <div class="metric-cell">
           <strong>5 TFs</strong>
@@ -322,15 +366,17 @@
   <section class="block" id="pricing">
     <div class="wrap">
       <div class="section-head">
-        <div class="kicker">Pricing</div>
-        <h2>One product. Two straightforward plans.</h2>
-        <p>Full access on both plans. Yearly saves you $48 compared to monthly billing.</p>
+        <div class="kicker">Limited-Time Deal &middot; 50% Off</div>
+        <h2>One product. Half price for a limited time.</h2>
+        <p>Full access on both plans — lock in 50% off regular pricing today. Yearly saves an extra $48 compared to monthly billing.</p>
       </div>
       <div class="pricing">
         <article class="glass plan">
+          <span class="badge badge-deal">Limited Time &middot; 50% Off</span>
           <h3>Monthly</h3>
-          <div class="price">$29<small> / month</small></div>
-          <p class="sub">Billed monthly. Cancel anytime.</p>
+          <div class="price"><s class="price-was">$58</s>$29<small> / month</small></div>
+          <div class="price-deal-row"><span class="deal-pill">50% OFF</span><span style="font-size:0.78rem;color:var(--muted)">Limited-time deal</span></div>
+          <p class="sub" style="margin-top:6px">Billed monthly. Cancel anytime.</p>
           <ul class="checks">
             <li>Live charts with pre- and post-market shading</li>
             <li>EMA Clouds, EMA ribbon and GEX Levels</li>
@@ -341,13 +387,14 @@
             <li>Trade setups with entry &amp; exit plans</li>
             <li>Daily newsletter, weekly picks &amp; review journal</li>
           </ul>
-          <a class="btn btn-block" href="/signup?plan=monthly">Choose monthly</a>
+          <a class="btn btn-block" href="/signup?plan=monthly">Claim 50% off monthly</a>
         </article>
         <article class="glass plan featured">
-          <span class="badge">Save $48</span>
+          <span class="badge">Limited Time &middot; 50% Off + Save $48</span>
           <h3>Yearly</h3>
-          <div class="price">$300<small> / year</small></div>
-          <p class="sub">Billed annually, about $25 per month.</p>
+          <div class="price"><s class="price-was">$600</s>$300<small> / year</small></div>
+          <div class="price-deal-row"><span class="deal-pill">50% OFF</span><span style="font-size:0.78rem;color:var(--muted)">Best value &middot; limited-time deal</span></div>
+          <p class="sub" style="margin-top:6px">Billed annually, about $25 per month.</p>
           <ul class="checks">
             <li>Everything included in Monthly</li>
             <li>Live charts with pre- and post-market shading</li>
@@ -358,7 +405,7 @@
             <li>Daily newsletter &amp; weekly picks</li>
             <li>Two months free versus monthly billing</li>
           </ul>
-          <a class="btn btn-primary btn-block" href="/signup?plan=yearly">Choose yearly</a>
+          <a class="btn btn-primary btn-block" href="/signup?plan=yearly">Claim 50% off yearly</a>
         </article>
       </div>
       <p class="promo-note">Have a promo code? Enter it at sign-up and your discount is applied to your plan.</p>
@@ -385,6 +432,9 @@
       <div class="foot-disclaimer">For educational and informational purposes only. Not financial advice. Trading involves risk of loss.</div>
     </div>
   </footer>
+  <script src="/theme.js"></script>
+  <script src="/realistic-chart.js"></script>
+  <script src="/landing-chart.js"></script>
   <script src="/auth.js" defer></script>
   <script>document.getElementById("yr").textContent = new Date().getFullYear();</script>
 </body>

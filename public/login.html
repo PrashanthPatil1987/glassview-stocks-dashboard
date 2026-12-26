@@ -4,7 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Log in — Glassview</title>
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#f5f2ea" />
+  <script>try{var _t=localStorage.getItem("gv.theme")||"ivory";document.documentElement.setAttribute("data-theme",_t);document.querySelector('meta[name="color-scheme"]').content=_t==="ivory"?"light":"dark";}catch(e){}</script>
   <link rel="stylesheet" href="/site.css" />
+  <link rel="stylesheet" href="/theme.css" />
 </head>
 <body>
   <div class="aurora" aria-hidden="true"></div>
@@ -12,6 +16,7 @@
     <div class="wrap">
       <a class="logo" href="/"><span class="logo-mark" aria-hidden="true">GV</span><span>Glassview</span></a>
       <div class="nav-links">
+        <div data-gv-theme-mount data-compact></div>
         <a href="/#pricing" class="hide-sm">Pricing</a>
         <a class="btn" href="/signup">Create account</a>
       </div>
@@ -37,6 +42,7 @@
     </form>
   </main>
 
+  <script src="/theme.js"></script>
   <script src="/auth.js"></script>
   <script>
     const params = new URLSearchParams(location.search);

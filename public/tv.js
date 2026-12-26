@@ -286,7 +286,7 @@ body.lc-fs{overflow:hidden}
     let a = ""; try { a = arg ? decodeURIComponent(arg) : ""; } catch { a = ""; }
     if (page === "charts") {
       let raw = a; if (!raw) { try { raw = JSON.parse(localStorage.getItem("cw.charts")) || ""; } catch { raw = ""; } }
-      const list = String(raw || "SPY,QQQ").split(/[\s,]+/).map(clean).filter(Boolean).slice(0, 4);
+      const list = String(raw || "SPY,QQQ,AAPL,NVDA,MSFT,TSLA").split(/[\s,]+/).map(clean).filter(Boolean).slice(0, 6);
       return mount(list[0], list);
     }
     a = clean(a);
@@ -294,6 +294,19 @@ body.lc-fs{overflow:hidden}
     if (MARKET_PAGES.includes(page) || !page) return mount(S.sym && MARKET.includes(S.sym) ? S.sym : "SPY", MARKET);
     hide();
   }
+  window.addEventListener("gv:themechange", () => {
+    if (!S.chart || !window.GVTheme) return;
+    const P = window.GVTheme.palette();
+    S.chart.applyOptions({
+      layout: { textColor: P.axis },
+      grid: { vertLines: { color: P.grid }, horzLines: { color: P.grid } },
+      rightPriceScale: { borderColor: P.axisLine },
+      timeScale: { borderColor: P.axisLine },
+    });
+    if (S.candles) S.candles.applyOptions({ upColor: P.up, downColor: P.down, borderUpColor: P.upBorder, borderDownColor: P.downBorder, wickUpColor: P.up, wickDownColor: P.down });
+    if (S.clouds.c512) { S.clouds.c512.up = P.c512Up; S.clouds.c512.down = P.c512Dn; S.clouds.c512.req && S.clouds.c512.req(); }
+    if (S.clouds.c3450) { S.clouds.c3450.up = P.c3450Up; S.clouds.c3450.down = P.c3450Dn; S.clouds.c3450.req && S.clouds.c3450.req(); }
+  });
   document.addEventListener("visibilitychange", () => { if (!document.hidden) tail(); });
   window.addEventListener("hashchange", update);
   update();
